@@ -1,5 +1,17 @@
 const films = [
   {
+    id: 'sidewalk', title: '樹蔭下的早安', english: 'Good Morning in the Shade', category: '城市', duration: '00:36', format: '三面牆與地板空間模擬',
+    cover: 'assets/sidewalk-screen.webp',
+    short: '沿著台南立人國小旁的人行道散步，兩位學童和三位居民迎面走來，揮手或點頭後從身旁經過。',
+    concept: '在人行道上遇見熟人，一個揮手往往只有幾秒。作品把這段短暫的相遇放進三面牆：人先出現在前方，靠近時看向觀者，最後從眼角走過。腳下移動的磚紋、樹影和腳步聲，讓問候落在一段持續前進的路上。',
+    description: '從展間後方觀看三面牆與地板同步投影。約第 6 秒和第 8～9 秒，兩位學童先後經過左、右牆角。現場放映請將三面牆版和地板版從 00:00 同步啟動，地板畫面上緣朝向正面牆，腳步、鳥鳴與街道聲由三面牆版輸出。',
+    youtube: 'https://youtu.be/Im3BSNKud2E',
+    projectionLinks: [
+      { label: '三面牆投影版（5760 × 1080，含聲音）', url: 'https://youtu.be/ztnEYY0_dWc' },
+      { label: '同步地板版（1080 × 1080，無聲）', url: 'https://youtube.com/shorts/YIu5rMAISmg' }
+    ]
+  },
+  {
     id: 'carriage', title: '高鐵車廂穿梭', english: 'Through the Train Carriages', category: '城市', duration: '01:04', format: '三面牆空間模擬',
     cover: 'assets/carriage-screen.webp',
     short: '沿著高鐵走道穿過一道道車門，途中遇見揮手的乘客與推車經過的服務人員。',
