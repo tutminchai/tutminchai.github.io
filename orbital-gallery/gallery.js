@@ -5,7 +5,8 @@ const dialog = document.querySelector('#work-dialog');
 const player = document.querySelector('#work-video');
 const closeButton = dialog.querySelector('.close-btn');
 const themes = ['全部作品', '天空與宇宙', '山林', '公路', '城市', '靜觀'];
-const featured = ['cosmos', 'cedar', 'flight'];
+const latestFilm = films[0];
+const featured = [...new Set([latestFilm.id, 'cosmos', 'cedar', 'flight'])];
 const byId = new Map(films.map(film => [film.id, film]));
 let lastOpener;
 let currentFilm;
@@ -41,13 +42,15 @@ const heroArt = document.querySelector('#hero-art');
 const featureControls = document.querySelector('.feature-dots');
 function showFeatured(id) {
   const film = byId.get(id);
-  const base = id === 'cosmos' ? 'gallery-hero' : id;
-  heroArt.querySelector('source').srcset = 'assets/' + base + (id === 'cosmos' ? '-small' : '') + '.webp';
-  heroArt.querySelector('img').src = 'assets/' + base + '.webp';
+  const cover = id === 'cosmos' ? 'assets/gallery-hero.webp' : (film.cover || assetUrl(film, '.webp'));
+  heroArt.querySelector('source').srcset = id === 'cosmos' ? 'assets/gallery-hero-small.webp' : cover;
+  heroArt.querySelector('img').src = cover;
+  const isLatest = id === latestFilm.id;
+  document.getElementById('featured-label').textContent = isLatest ? '最新作品' : '精選映像';
   document.querySelector('#featured-name').textContent = film.title;
   const watch = document.querySelector('#featured-watch');
   watch.href = '#work/' + id;
-  watch.setAttribute('aria-label', '觀看精選《' + film.title + '》');
+  document.getElementById('featured-caption').textContent = '觀看《' + film.title + '》';
   Array.from(featureControls.children).forEach((b, i) => b.setAttribute('aria-pressed', String(featured[i] === id)));
 }
 featured.forEach(id => {
@@ -106,7 +109,7 @@ function dismissWork() {
 }
 function syncRoute(playNow = false) {
   const match = /^#work\/([a-z]+)$/.exec(location.hash);
-  const film = match && byId.get(match[1]);
+  const film = match && (match[1] === 'latest' ? latestFilm : byId.get(match[1]));
   if (film) showWork(film, playNow);
   else dismissWork();
 }
