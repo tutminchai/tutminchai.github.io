@@ -1,5 +1,16 @@
 const films = [
   {
+    id: 'carriage', title: '高鐵車廂穿梭', english: 'Through the Train Carriages', category: '城市', duration: '01:04', format: '三面牆空間模擬',
+    cover: 'assets/carriage-screen.webp',
+    short: '沿著高鐵走道穿過一道道車門，途中遇見揮手的乘客與推車經過的服務人員。',
+    concept: '搭高鐵時，風景往往在窗外。這次把目光留在車內，讓座椅從身旁退去。遠處有人起身招手，前方的車門逐漸靠近、打開，帶著觀眾走進下一節車廂。',
+    description: '站內可預覽三面牆的展間視角。現場放映時，三面牆版與地板版從 00:00 同步播放，地板畫面上緣朝向正面牆，聲音由三面牆版播放。',
+    projectionLinks: [
+      { label: '三面牆投影版（5760 × 1080，含聲音）', url: 'https://youtu.be/yb37FyB6H8c' },
+      { label: '同步地板版（1080 × 1080，無聲）', url: 'https://youtube.com/shorts/dOFRXBym-TE' }
+    ]
+  },
+  {
     id: 'platform', title: '越過月臺', english: 'Beyond the Platform', category: '城市', duration: '01:08', format: '三面牆與地板空間模擬',
     cover: 'assets/platform-cover.jpg?v=covers1',
     short: '從高鐵月臺起飛，越過欄杆，沿林蔭大道向遠方飛行。',
