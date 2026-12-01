@@ -3,8 +3,10 @@ const grid = document.querySelector('#film-cards');
 const filters = document.querySelector('.filters');
 const dialog = document.querySelector('#work-dialog');
 const player = document.querySelector('#work-video');
+const youtubePlayer = document.querySelector('#sound-youtube');
 const closeButton = dialog.querySelector('.close-btn');
-const themes = ['全部作品', '天空與宇宙', '山林', '公路', '城市', '靜觀'];
+const soundTheme = '有聲展間預覽';
+const themes = ['全部作品', soundTheme, '天空與宇宙', '水域', '山林', '公路', '城市', '靜觀'];
 const latestFilm = films[0];
 const featured = [...new Set([latestFilm.id, 'cosmos', 'cedar', 'flight'])];
 const byId = new Map(films.map(film => [film.id, film]));
@@ -19,7 +21,9 @@ function assetUrl(film, suffix) {
 }
 function showCollection(theme) {
   currentTheme = theme;
-  const selection = theme === themes[0] ? films : films.filter(film => film.category === theme);
+  let selection = films;
+  if (theme === soundTheme) selection = films.filter(film => film.soundOrder).sort((a, b) => a.soundOrder - b.soundOrder);
+  else if (theme !== themes[0]) selection = films.filter(film => film.category === theme);
   for (const button of filters.children) button.setAttribute('aria-pressed', String(button.textContent === theme));
   grid.innerHTML = selection.map((film, index) =>
     `<a class="film-card" href="#work/${film.id}" aria-label="觀看《${film.title}》">
@@ -33,10 +37,14 @@ themes.forEach(theme => {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = theme;
-  button.addEventListener('click', () => { if (currentTheme !== theme) showCollection(theme); });
+  button.addEventListener('click', () => {
+    if (theme === soundTheme) history.replaceState(null, '', '#sound-previews');
+    else if (location.hash === '#sound-previews') history.replaceState(null, '', '#collection');
+    if (currentTheme !== theme) showCollection(theme);
+  });
   filters.append(button);
 });
-showCollection(currentTheme);
+showCollection(location.hash === '#sound-previews' ? soundTheme : currentTheme);
 
 const heroArt = document.querySelector('#hero-art');
 const featureControls = document.querySelector('.feature-dots');
@@ -86,18 +94,43 @@ function showWork(film, playNow) {
     }));
     projections.hidden = !projectionLinks.length;
     player.pause();
-    player.poster = assetUrl(film, '-screen.webp');
-    player.src = assetUrl(film, '.mp4');
+    const external = document.getElementById('external-screen');
+    const videoId = film.soundOrder && film.youtube ? new URL(film.youtube).pathname.slice(1) : '';
+    player.hidden = Boolean(film.suno || videoId);
+    youtubePlayer.hidden = !videoId;
+    if (videoId) {
+      youtubePlayer.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?playsinline=1';
+      youtubePlayer.title = film.title + '｜YouTube 有聲展間預覽';
+    } else {
+      youtubePlayer.removeAttribute('src');
+    }
+    external.hidden = !film.suno;
+    if (film.suno) {
+      player.removeAttribute('src');
+      player.load();
+      external.href = film.suno;
+      external.querySelector('img').src = film.cover;
+      external.setAttribute('aria-label', '在 Suno 觀看《' + film.title + '》有聲預覽（另開分頁）');
+    } else if (videoId) {
+      external.removeAttribute('href');
+      player.removeAttribute('src');
+      player.load();
+    } else {
+      external.removeAttribute('href');
+      player.poster = assetUrl(film, '-screen.webp');
+      player.src = film.previewVideo || assetUrl(film, '.mp4');
+    }
     player.setAttribute('aria-label', film.title + '，' + film.format);
     document.title = film.title + '｜星間映廊';
   }
   if (!dialog.open) dialog.showModal();
   document.body.classList.add('modal');
   dialog.scrollTop = 0;
-  if (playNow) player.play().catch(() => {});
+  if (playNow && !player.hidden) player.play().catch(() => {});
 }
 function dismissWork() {
   if (!dialog.open) return;
+  youtubePlayer.removeAttribute('src');
   player.pause();
   player.removeAttribute('src');
   player.load();
@@ -111,7 +144,11 @@ function syncRoute(playNow = false) {
   const match = /^#work\/([a-z]+)$/.exec(location.hash);
   const film = match && (match[1] === 'latest' ? latestFilm : byId.get(match[1]));
   if (film) showWork(film, playNow);
-  else dismissWork();
+  else {
+    dismissWork();
+    if (location.hash === '#sound-previews') showCollection(soundTheme);
+    else if (currentTheme === soundTheme && location.hash === '#collection') showCollection(themes[0]);
+  }
 }
 function leaveWork() {
   if (history.state?.galleryWork) history.back();
@@ -166,3 +203,4 @@ if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
     fullscreen.setAttribute('aria-label',label);
   });
 }
+
