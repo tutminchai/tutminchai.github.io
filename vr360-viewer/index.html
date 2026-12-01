@@ -2,29 +2,44 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f7f7f3">
-<title>環景手札｜VR360 照片瀏覽器</title>
-<link rel="stylesheet" href="atlas.css">
+<title>環景手札｜360° 照片與影片瀏覽器</title>
+<link rel="stylesheet" href="atlas.css?v=50661a5efc">
 </head>
 <body>
 <header class="top"><div class="wrap top-inner"><div class="brand"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 42 42" fill="none"><circle cx="21" cy="21" r="12.4"/><ellipse cx="21" cy="21" rx="5.7" ry="12.4" transform="rotate(28 21 21)"/><ellipse cx="21" cy="21" rx="18" ry="5.7" transform="rotate(-22 21 21)"/></svg></span><span>環景手札</span></div><button class="help" id="help"><i data-icon="info"></i>使用說明</button></div></header>
 <main class="wrap">
-<div class="intro"><div><h1>360° 環景瀏覽器</h1><p>拖曳照片環顧四周，上下滑動視角就能看見天空與地面。</p></div><button type="button" class="primary" id="import"><i data-icon="import"></i>匯入照片</button></div>
-<input id="files" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden>
+<div class="intro"><div><h1>360° 環景瀏覽器</h1><p>匯入 360° 照片或影片，拖曳畫面就能環顧四周。</p></div><button type="button" class="primary" id="import"><i data-icon="import"></i>匯入檔案</button></div>
+<input id="files" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple hidden>
 <div class="workspace">
 <section class="viewer" id="viewer" aria-label="環景檢視區">
 <div class="frame" id="frame">
-<canvas id="pano" tabindex="0" aria-label="360 度照片，可拖曳或使用方向鍵環視"></canvas>
-<div class="frame-top"><span class="glass tag"><i data-icon="sphere"></i>360°</span><button id="full" class="glass square" title="全螢幕" aria-label="全螢幕"><i data-icon="expand"></i></button></div>
-<div class="frame-bottom"><div class="caption"><span id="category">範例照片</span><h2 id="name">名古屋・二之丸庭園</h2></div><div class="angle" title="相對於照片中央的水平轉角"><i data-icon="compass"></i><span id="angle">0°</span></div></div>
-</div>
-<div class="controls"><button id="play" class="play" aria-pressed="false"><i data-icon="play"></i><span>自動環視</span></button><span class="vline"></span><button id="down" class="tool" title="看正下方的腳架位置"><i data-icon="down"></i><span>看地面</span></button><button id="reset" class="tool" title="回到照片起始視角"><i data-icon="reset"></i><span>重設</span></button><div class="zoom"><button id="out" aria-label="縮小" title="縮小"><i data-icon="minus"></i></button><output id="fov" title="垂直視角">75°</output><button id="in" aria-label="放大" title="放大"><i data-icon="plus"></i></button></div></div>
+<canvas id="pano" tabindex="0" aria-label="360 度環景，可拖曳或使用方向鍵環視"></canvas>
+<span id="media-state" class="media-state" role="status" aria-live="polite" hidden></span>
+<section id="empty-view" class="empty-view" hidden aria-labelledby="empty-heading">
+  <div class="empty-mark" aria-hidden="true"><i data-icon="sphere"></i></div>
+  <h2 id="empty-heading">相簿裡還沒有環景</h2>
+  <button type="button" class="primary" id="empty-import">選擇照片或影片</button>
 </section>
-<aside class="album"><div class="album-head"><h2><i data-icon="layers"></i>場景相簿</h2><span id="count">3 張</span></div><div id="scenes" class="scenes" aria-label="選擇照片"></div>
-<button id="drop" class="drop"><span class="drop-icon"><i data-icon="addimage"></i></span><strong>加入環景照片</strong><small>點選或拖入 2:1 JPG、PNG、WebP</small></button></aside>
+<div class="frame-top"><span class="glass tag"><i data-icon="sphere"></i>360°</span><button id="full" class="glass square" title="全螢幕" aria-label="全螢幕"><i data-icon="expand"></i></button></div>
+<div class="frame-bottom"><div class="caption"><span id="category">範例照片</span><h2 id="name">名古屋・二之丸庭園</h2></div><div class="angle" title="相對於環景中央的水平轉角"><i data-icon="compass"></i><span id="angle">0°</span></div></div>
 </div>
-<p class="privacy"><i data-icon="lock"></i>您匯入的照片只在這台裝置上開啟，關閉網頁後需重新選取。</p>
+<div class="video-controls" id="video-controls" role="group" aria-label="影片播放控制" hidden>
+  <button id="video-play" type="button">播放</button>
+  <input id="video-seek" type="range" min="0" max="0" value="0" step="0.1" aria-label="影片播放進度">
+  <span id="video-time">0:00 / 0:00</span>
+  <button id="video-mute" type="button">靜音</button>
+</div>
+<div class="controls"><button id="play" class="play" aria-pressed="false"><i data-icon="play"></i><span>自動環視</span></button><span class="vline"></span><button id="down" class="tool" title="看正下方的腳架位置"><i data-icon="down"></i><span>看地面</span></button><button id="reset" class="tool" title="回到起始視角"><i data-icon="reset"></i><span>重設</span></button><div class="zoom"><button id="out" aria-label="縮小" title="縮小"><i data-icon="minus"></i></button><output id="fov" title="垂直視角">75°</output><button id="in" aria-label="放大" title="放大"><i data-icon="plus"></i></button></div></div>
+</section>
+<aside class="album"><div class="album-head"><h2><i data-icon="layers"></i>場景相簿</h2><span id="count">3 項</span></div><div id="scenes" class="scenes" aria-label="選擇環景場景"></div>
+<button id="drop" class="drop"><span class="drop-icon"><i data-icon="addimage"></i></span><strong>加入照片或影片</strong><small>拖入 2:1 環景檔案<br>JPG、PNG、WebP、MP4、WebM</small></button></aside>
+</div>
+<p class="privacy"><i data-icon="lock"></i>匯入的照片與影片只在這台裝置上開啟，關閉網頁後需重新選取。</p>
 </main>
 <div class="toast" role="status" aria-live="polite" id="toast" hidden></div>
-<dialog id="guide"><div class="dialog-head"><h2>使用說明</h2><button id="close" class="square" aria-label="關閉"><i data-icon="x"></i></button></div><h3>開啟自己的照片</h3><p>點「匯入照片」或直接將檔案拖進頁面，可以一次選取多張。請使用相機已拼接好的 2:1 等距柱狀環景，例如 RICOH THETA 匯出的 JPG。帶有完整 GPano 裁切資訊的環景也能開啟。</p><h3>觀看與檢查</h3><p>電腦按住拖曳改變方向，用滾輪縮放。手機用單指轉動、雙指縮放。點「看地面」可直接檢查腳架或底部 Logo。</p><p>點選環景後，可用方向鍵環視、＋／－縮放、Home 重設視角。</p><details><summary>範例照片來源</summary><p>Greg Zaal 攝影，取自 Poly Haven，以 CC0 授權提供。</p><div class="credit"><a href="https://polyhaven.com/a/ninomaru_teien" target="_blank" rel="noreferrer">二之丸庭園</a><a href="https://polyhaven.com/a/venice_sunset" target="_blank" rel="noreferrer">威尼斯夕照</a><a href="https://polyhaven.com/a/spruit_sunrise" target="_blank" rel="noreferrer">草原晨光</a></div></details></dialog>
-<script src="projection.js"></script><script src="atlas.js"></script>
+<dialog id="guide"><div class="dialog-head"><h2>使用說明</h2><button id="close" class="square" aria-label="關閉"><i data-icon="x"></i></button></div><h3>加入照片或影片</h3>
+<p>點「匯入檔案」或把檔案拖進頁面，一次可選取多個場景。照片請使用已拼接的 2:1 等距柱狀 JPG、PNG 或 WebP。帶有完整 GPano 裁切資訊的照片也能開啟。</p>
+<p>360° 影片請從相機軟體匯出為已拼接的 2:1 單眼環景 MP4 或 WebM。選取影片後，按「播放」並拖曳畫面環視，拖動時間軸可跳到指定位置。瀏覽器若無法解碼，可將影片轉為 H.264 編碼的 MP4 再匯入。</p>
+<h3>移除場景</h3><p>點場景右側的垃圾桶即可從這次的相簿移除該項目，裝置裡的原始檔案會保留。</p><h3>觀看與檢查</h3><p>電腦按住拖曳改變方向，用滾輪縮放。手機用單指轉動、雙指縮放。點「看地面」可直接檢查腳架或底部 Logo。</p><p>點選環景後，可用方向鍵環視、＋／－縮放、Home 重設視角。</p><details><summary>範例照片來源</summary><p>Greg Zaal 攝影，取自 Poly Haven，以 CC0 授權提供。</p><div class="credit"><a href="https://polyhaven.com/a/ninomaru_teien" target="_blank" rel="noreferrer">二之丸庭園</a><a href="https://polyhaven.com/a/venice_sunset" target="_blank" rel="noreferrer">威尼斯夕照</a><a href="https://polyhaven.com/a/spruit_sunrise" target="_blank" rel="noreferrer">草原晨光</a></div></details></dialog>
+<script src="projection.js?v=097e8479c3"></script><script src="atlas.js?v=ccb31a085d"></script>
 </body></html>

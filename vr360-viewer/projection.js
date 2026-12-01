@@ -1,4 +1,4 @@
-/* Input images use equirectangular projection. Yaw zero looks at the image center. */
+/* Equirectangular photos and videos. Yaw zero looks at the source center. */
 (() => {
   'use strict';
 
@@ -38,15 +38,10 @@
             image.naturalHeight || image.videoHeight || image.height];
   }
 
-  function fitImage(image, limit) {
+  function fittedSize(image, limit) {
     const [width, height] = dimensions(image);
     const scale = Math.min(1, limit / Math.max(width, height));
-    if (scale === 1) return image;
-    const result = document.createElement('canvas');
-    result.width = Math.max(1, Math.round(width * scale));
-    result.height = Math.max(1, Math.round(height * scale));
-    result.getContext('2d', { alpha: false }).drawImage(image, 0, 0, result.width, result.height);
-    return result;
+    return [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
   }
 
   function makeGPU(canvas) {
@@ -70,26 +65,50 @@
     const position = gl.getAttribLocation(program, 'position');
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-    const texture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, wrap, gl.CLAMP_TO_EDGE);
-    for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, filter, gl.LINEAR);
+    const maxSize = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 8192);
+    let texture, staging, limit, textureWidth = 0, textureHeight = 0;
     const camera = gl.getUniformLocation(program, 'camera');
     const yaw = gl.getUniformLocation(program, 'yaw');
     const crop = gl.getUniformLocation(program, 'crop');
     return {
-      setImage(image, region) {
-        const [width, height] = dimensions(image);
-        let limit = Math.min(Math.max(width, height), gl.getParameter(gl.MAX_TEXTURE_SIZE), 8192);
+      clear() {
+        if (texture) gl.deleteTexture(texture);
+        texture = staging = null;
+        textureWidth = textureHeight = 0;
+      },
+      setImage(region) {
+        this.clear();
+        texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, wrap, gl.CLAMP_TO_EDGE);
+        for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, filter, gl.LINEAR);
+        gl.uniform4fv(crop, region);
+        limit = maxSize;
+      },
+      update(image) {
+        const [nativeWidth, nativeHeight] = dimensions(image);
         while (limit > 0 && !gl.isContextLost()) {
-          const source = fitImage(image, limit);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+          const [w, h] = fittedSize(image, limit);
+          let source = image;
+          if (nativeWidth !== w || nativeHeight !== h) {
+            staging ??= document.createElement('canvas');
+            if (staging.width !== w) staging.width = w;
+            if (staging.height !== h) staging.height = h;
+            staging.getContext('2d', { alpha: false }).drawImage(image, 0, 0, w, h);
+            source = staging;
+          }
+          if (textureWidth === w && textureHeight === h) {
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
+          } else {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+          }
           if (gl.getError() === gl.NO_ERROR) {
-            gl.uniform4fv(crop, region);
+            textureWidth = w;
+            textureHeight = h;
             return;
           }
-          if (limit <= 1024) break;
-          limit = Math.floor(limit / 2);
+          if (Math.max(w, h) <= 1024) break;
+          limit = Math.floor(Math.max(w, h) / 2);
         }
         throw new Error('裝置無法建立環景紋理');
       },
@@ -111,19 +130,24 @@
       this.context = context;
     }
 
-    setImage(image, region) {
-      const source = fitImage(image, 4096);
-      const [width, height] = dimensions(source);
-      const sampleCanvas = document.createElement('canvas');
-      sampleCanvas.width = width;
-      sampleCanvas.height = height;
-      const context = sampleCanvas.getContext('2d', { alpha: false, willReadFrequently: true });
-      context.drawImage(source, 0, 0);
-      this.pixels = new Uint32Array(context.getImageData(0, 0, width, height).data.buffer);
-      this.width = width;
-      this.height = height;
+    setImage(region) {
+      this.sample = document.createElement('canvas');
+      this.sampler = this.sample.getContext('2d', { alpha: false, willReadFrequently: true });
       this.region = region;
       this.mapKey = '';
+    }
+
+    update(image) {
+      const [width, height] = fittedSize(image, 'videoWidth' in image ? 1280 : 4096);
+      if (this.sample.width !== width || this.sample.height !== height) {
+        this.sample.width = width;
+        this.sample.height = height;
+        this.mapKey = '';
+      }
+      this.width = width;
+      this.height = height;
+      this.sampler.drawImage(image, 0, 0, width, height);
+      this.pixels = new Uint32Array(this.sampler.getImageData(0, 0, width, height).data.buffer);
     }
 
     render(width, height, aspect, angle, pitch, tangent) {
@@ -191,23 +215,55 @@
     }
 
     useSoftware() {
+      this.gpu?.clear();
       this.gpu = null;
       if (!this.software) this.software = new SoftwareProjection(this.context);
-      if (this.image) this.software.setImage(this.image, this.region);
+      if (this.image) this.software.setImage(this.region);
+      this.frameDirty = true;
     }
 
     // Optional normalized [left, top, width, height] describes a cropped GPano.
     setImage(image, region = [0, 0, 1, 1]) {
       const [width, height] = dimensions(image);
-      if (!(width > 0 && height > 0)) throw new Error('無法讀取照片尺寸');
+      if (!(width > 0 && height > 0)) throw new Error('無法讀取媒體尺寸');
       this.image = image;
+      this.video = 'videoWidth' in image ? image : null;
       this.region = region;
+      this.frameDirty = true;
+      this.lastFrame = undefined;
       if (this.gpu) {
-        try { this.gpu.setImage(image, region); }
-        catch { this.useSoftware(); }
+        this.software = null;
+        this.gpu.setImage(region);
       } else {
         this.useSoftware();
       }
+      if (!this.video || this.video.readyState >= 2) this.updateFrame();
+      else this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    clear() {
+      this.gpu?.clear();
+      this.image = this.video = this.software = null;
+      this.frameDirty = false;
+      this.lastFrame = undefined;
+      this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+
+    // A paused seek can deliver new pixels without a change to a frame counter.
+    invalidateVideoFrame() {
+      if (this.video) this.frameDirty = true;
+    }
+
+    updateFrame() {
+      const frame = this.video?.getVideoPlaybackQuality?.().totalVideoFrames || this.video?.currentTime;
+      if (!this.frameDirty && frame === this.lastFrame) return;
+      if (this.gpu) {
+        try { this.gpu.update(this.image); }
+        catch { this.useSoftware(); }
+      }
+      if (!this.gpu) this.software.update(this.image);
+      this.lastFrame = frame;
+      this.frameDirty = false;
     }
 
     render(yawDegrees = 0, pitchDegrees = 0, verticalFovDegrees = 75) {
@@ -216,6 +272,8 @@
       const cssWidth = this.canvas.clientWidth;
       const cssHeight = this.canvas.clientHeight;
       if (cssWidth < 1 || cssHeight < 1) return;
+      if (this.video && this.video.readyState < 2) return;
+      this.updateFrame();
       const maxPixels = this.gpu ? 5000000 : 260000;
       const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(maxPixels / (cssWidth * cssHeight)));
       const width = Math.max(1, Math.round(cssWidth * scale));
