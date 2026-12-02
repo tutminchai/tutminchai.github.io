@@ -1,0 +1,48 @@
+name: Verify gallery preview media
+
+on:
+  push:
+    branches: [gallery-preview-20261202]
+    paths: ['.github/workflows/gallery-preview-check.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare media tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/gallery-venv"
+          "$RUNNER_TEMP/gallery-venv/bin/pip" install --quiet yt-dlp
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Prepare the channel's existing exhibition cuts
+        shell: bash
+        run: |
+          set -uo pipefail
+          while read -r slug video; do
+            src="$RUNNER_TEMP/$slug.mkv"
+            if "$RUNNER_TEMP/gallery-venv/bin/yt-dlp" --no-playlist --no-progress --no-warnings --retries 1 --socket-timeout 20 -f 'bv*[height<=720]+ba/b[height<=720]/b' --remux-video mkv -o "$RUNNER_TEMP/$slug.%(ext)s" "https://www.youtube.com/watch?v=$video" &&
+               test -s "$src" && ffmpeg -nostdin -y -v error -i "$src" -map 0:v:0 -map 0:a:0 -vf 'scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2' -c:v libx264 -crf 24 -preset fast -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "$RUNNER_TEMP/$slug.mp4"; then
+              ffprobe -v error -show_entries stream=codec_name,width,height:format=duration -of compact "$RUNNER_TEMP/$slug.mp4"
+              cp "$RUNNER_TEMP/$slug.mp4" "orbital-gallery/assets/$slug.mp4"
+              git add "orbital-gallery/assets/$slug.mp4"
+            fi
+          done <<'FILMS'
+          atlas 1Y0Juytot-o
+          dive hMg_fFWrE2E
+          sidewalk cr0dyxeUfeg
+          FILMS
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Prepare verified exhibition previews for the gallery'
+            git pull --rebase origin "gallery-preview-20261202"
+            git push origin "HEAD:gallery-preview-20261202"
+          fi
