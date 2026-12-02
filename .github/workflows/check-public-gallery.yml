@@ -24,7 +24,7 @@ jobs:
             const page=await browser.newPage({viewport:size});
             const jsErrors=[];
             page.on('pageerror',e=>jsErrors.push(e.message));
-            await page.goto('https://tutminchai.github.io/orbital-gallery/?v=d3aaaaf9');
+            await page.goto('https://tutminchai.github.io/orbital-gallery/?v=f11527c0');
             const cards=page.locator('.film-card');
             const count=await cards.count();
             assert.equal(count,16);
@@ -49,11 +49,18 @@ jobs:
                 assert.equal(new URL(data.embed).searchParams.get('autoplay'),'1');
                 assert.ok((await page.locator('dialog iframe').getAttribute('allow')).includes('autoplay'));
                 const result = await page.waitForFunction(() => {
-                  const f=document.querySelector('#sound-youtube iframe');
-                  const yt=f && window.YT?.get?.(f.id);
-                  return yt?.getCurrentTime?.()>0.05;
+                  return typeof embeddedController !== 'undefined' && embeddedController?.getCurrentTime?.()>0.05;
                 }, {}, {timeout:6000}).then(()=>true).catch(()=>false);
-                console.log(size.width,hash,'YouTube motion observed:',result);
+                const state=await page.evaluate(()=>({
+                  api:!!window.YT?.Player,
+                  attached:typeof embeddedController!=='undefined' && !!embeddedController,
+                  state:typeof embeddedController!=='undefined' && embeddedController?.getPlayerState?.(),
+                  elapsed:typeof embeddedController!=='undefined' && embeddedController?.getCurrentTime?.(),
+                  note:document.getElementById('playback-notice')?.hidden?'':document.getElementById('playback-notice')?.textContent
+                }));
+                const child=page.frames().find(fr=>fr.url().includes('youtube-nocookie.com/embed/'));
+                const wording=child?await child.locator('body').innerText({timeout:3000}).catch(()=>'unavailable'):'no-frame';
+                console.log(size.width,hash,'YouTube',result,JSON.stringify(state),wording.slice(0,180));
               } else {
                 assert.ok(data.still);
                 assert.ok(await page.locator('#previous-screening').isVisible());
@@ -65,10 +72,10 @@ jobs:
               assert.equal(await page.locator('dialog iframe').count(),0);
               assert.equal(await page.locator('video').getAttribute('src'),null);
             }
-            await page.goto('https://tutminchai.github.io/orbital-gallery/?v=d3aaaaf9#work/latest');
+            await page.goto('https://tutminchai.github.io/orbital-gallery/?v=f11527c0#work/latest');
             await page.waitForSelector('dialog[open]');
             assert.equal(await page.locator('#work-name').textContent(),'星圖修復室');
-            await page.goto('https://tutminchai.github.io/orbital-gallery/?v=d3aaaaf9#sound-previews');
+            await page.goto('https://tutminchai.github.io/orbital-gallery/?v=f11527c0#sound-previews');
             assert.equal(await cards.count(),6);
             assert.deepEqual(jsErrors,[]);
             await page.close();
