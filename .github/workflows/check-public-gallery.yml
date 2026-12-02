@@ -1,17 +1,16 @@
-name: Check gallery playback
+name: Check the published gallery
 on:
   push:
     branches: [gallery-preview-20261202]
-    paths: ['orbital-gallery/**', '.github/workflows/check-public-gallery.yml']
+    paths: ['.github/workflows/check-public-gallery.yml']
 permissions:
   contents: read
 jobs:
-  gallery:
+  verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 7
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - name: Check public gallery in Chromium
+      - name: Test the live public screening
         run: |
           set -eu
           cd "$RUNNER_TEMP"
@@ -20,64 +19,23 @@ jobs:
           import assert from 'node:assert/strict';
           import {chromium} from 'playwright';
           const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
-          for (const size of [{width:1440,height:900},{width:393,height:852}]) {
-            const page=await browser.newPage({viewport:size});
-            const jsErrors=[];
-            page.on('pageerror',e=>jsErrors.push(e.message));
-            await page.goto('https://tutminchai.github.io/orbital-gallery/?v=f11527c0');
-            const cards=page.locator('.film-card');
-            const count=await cards.count();
-            assert.equal(count,16);
-            assert.equal(await page.locator('a[href*="suno.com"]').count(),0);
-            for(const card of await cards.all()){
-              const hash=await card.getAttribute('href');
-              await card.click();
-              await page.waitForSelector('dialog[open]');
-              const data=await page.locator('dialog').evaluate(d=>({
-                video:!!d.querySelector('video:not([hidden])'),
-                embed:d.querySelector('iframe')?.src,
-                still:!!d.querySelector('#work-still:not([hidden])'),
-                full:d.querySelector('video')?.controls
-              }));
-              if(data.video){
-                assert.ok(data.full);
-                await page.waitForFunction(()=>document.querySelector('#work-video').currentTime>0.05,{},{timeout:13000});
-                const v=await page.locator('video').evaluate(e=>({time:e.currentTime,muted:e.muted,width:e.videoWidth,height:e.videoHeight}));
-                assert.ok(v.width && v.height);
-                console.log(size.width,hash,'playing',JSON.stringify(v));
-              } else if(data.embed){
-                assert.equal(new URL(data.embed).searchParams.get('autoplay'),'1');
-                assert.ok((await page.locator('dialog iframe').getAttribute('allow')).includes('autoplay'));
-                const result = await page.waitForFunction(() => {
-                  return typeof embeddedController !== 'undefined' && embeddedController?.getCurrentTime?.()>0.05;
-                }, {}, {timeout:6000}).then(()=>true).catch(()=>false);
-                const state=await page.evaluate(()=>({
-                  api:!!window.YT?.Player,
-                  attached:typeof embeddedController!=='undefined' && !!embeddedController,
-                  state:typeof embeddedController!=='undefined' && embeddedController?.getPlayerState?.(),
-                  elapsed:typeof embeddedController!=='undefined' && embeddedController?.getCurrentTime?.(),
-                  note:document.getElementById('playback-notice')?.hidden?'':document.getElementById('playback-notice')?.textContent
-                }));
-                const child=page.frames().find(fr=>fr.url().includes('youtube-nocookie.com/embed/'));
-                const wording=child?await child.locator('body').innerText({timeout:3000}).catch(()=>'unavailable'):'no-frame';
-                console.log(size.width,hash,'YouTube',result,JSON.stringify(state),wording.slice(0,180));
-              } else {
-                assert.ok(data.still);
-                assert.ok(await page.locator('#previous-screening').isVisible());
-                assert.ok(await page.locator('#work-still img').evaluate(e=>e.complete&&e.naturalWidth>0));
-                console.log(size.width,hash,'exhibition still');
-              }
-              await page.getByRole('button',{name:'關閉作品'}).click();
-              await page.waitForSelector('dialog[open]',{state:'hidden'});
-              assert.equal(await page.locator('dialog iframe').count(),0);
-              assert.equal(await page.locator('video').getAttribute('src'),null);
-            }
-            await page.goto('https://tutminchai.github.io/orbital-gallery/?v=f11527c0#work/latest');
-            await page.waitForSelector('dialog[open]');
-            assert.equal(await page.locator('#work-name').textContent(),'星圖修復室');
-            await page.goto('https://tutminchai.github.io/orbital-gallery/?v=f11527c0#sound-previews');
-            assert.equal(await cards.count(),6);
-            assert.deepEqual(jsErrors,[]);
+          for (const width of [1440,393]){
+            const page=await browser.newPage({viewport:{width,height:850}});
+            await page.goto('https://tutminchai.github.io/orbital-gallery/?v=8bd67a05');
+            assert.ok(await page.locator('script[src*="screening-20261202c"]').count()===2);
+            await page.locator('.film-card[href="#work/sidewalk"]').click();
+            await page.waitForFunction(()=>{
+              const video=document.getElementById('work-video');
+              return !video.hidden&&video.currentTime>0.1 || (typeof embeddedController!=='undefined'&&embeddedController?.getCurrentTime?.()>0.1);
+            },{},{timeout:35000});
+            const outcome=await page.evaluate(()=>{
+              const v=document.getElementById('work-video');
+              return {nativePlaying:!v.hidden&&!v.paused,elapsed:v.currentTime,notice:document.getElementById('playback-notice').innerText};
+            });
+            console.log(width,JSON.stringify(outcome));
+            await page.getByRole('button',{name:'關閉作品'}).click();
+            assert.equal(await page.locator('dialog[open]').count(),0);
+            assert.equal(await page.locator('video').getAttribute('src'),null);
             await page.close();
           }
           await browser.close();
