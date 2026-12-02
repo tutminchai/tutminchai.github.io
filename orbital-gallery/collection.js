@@ -1,42 +1,42 @@
 const films = [
   {
     id: 'atlas', soundOrder: 6, title: '星圖修復室', english: 'The Star Atlas Workshop', category: '天空與宇宙', duration: '01:00', format: '三面牆與地板・有聲展間預覽',
-    cover: 'assets/atlas-screen.webp', youtube: 'https://youtu.be/1Y0Juytot-o',
+    roomCover: true, cover: 'assets/atlas-screen.webp', embedId: '1Y0Juytot-o', youtube: 'https://youtu.be/1Y0Juytot-o',
     short: '三片星圖從兩側和腳前升起，接成一頭越過牆角的星鯨。',
     concept: '把星圖想成一件可以動手修復的器物。觀眾的視線追著碎片移動，直到刻在平面上的鯨魚游出圖框。',
     description: '三片碎片在第 18、30、43 秒附近陸續歸位，伴隨短促的碰合聲。第 46 秒後，星鯨穿出正面星圖並游向右牆。配樂由 Suno《星渡風之庭》重新編排。'
   },
   {
     id: 'dive', soundOrder: 5, title: '勵進號：跟著探測器下潛', english: 'A Dive from the Legend', category: '水域', duration: '01:00', format: '三面牆與地板・有聲展間預覽',
-    cover: 'assets/dive-screen.webp', youtube: 'https://youtu.be/hMg_fFWrE2E',
+    roomCover: true, cover: 'assets/dive-screen.webp', embedId: 'hMg_fFWrE2E', youtube: 'https://youtu.be/hMg_fFWrE2E',
     short: '跟著黃色探測器離開研究船，一路由水面下降到海床。',
     concept: '用海面的光和探照燈交代深度。當船身逐漸遠去，觀眾改從魚群、懸浮微粒與海床的距離讀出下潛的尺度。',
     description: '紀錄片版從甲板上的機械聲開始，越過水面後才慢慢帶入音樂。探測器往前照亮海床時，地板投影接續探照燈照到的範圍。'
   },
   {
     id: 'paper', soundOrder: 4, title: '一張紙長出府城', english: 'A Paper City Unfolds', category: '城市', duration: '01:00', format: '三面牆與地板・有聲展間預覽',
-    cover: 'assets/paper-screen.webp', suno: 'https://suno.com/visual/ast_01a231cb-50b5-70b9-b35d-6fbd7b00fe5a',
+    roomCover: true, cover: 'assets/paper-screen.webp', posterOnly: true,
     short: '腳下的平面地圖沿摺線立起，橋、街屋與城門展開成一座紙城。',
     concept: '一張城市地圖可以攤平閱讀，也可以像立體書一樣打開。地板留住紙面的路線，三面牆接住向上立起的街景。',
-    description: '紙張沿著摺痕翻起，兩側的建築立面和前方的城門逐步成形。點選展間畫面即可在 Suno 觀看完整有聲版。'
+    description: '紙張沿著摺痕翻起，兩側的建築立面和前方的城門逐步成形。配樂選用 Suno 創作的《紙城機關》。'
   },
   {
     id: 'market', soundOrder: 3, title: '台南夜市開攤了', english: 'The Night Market Opens', category: '城市', duration: '01:00', format: '三面牆與地板・有聲展間預覽',
-    cover: 'assets/market-screen.webp', suno: 'https://suno.com/visual/ast_01a231b6-b953-7772-a75a-c79a414faec1',
+    roomCover: true, cover: 'assets/market-screen.webp', posterOnly: true,
     short: '從走道中央看著兩排攤位亮起燈，夜市開始迎客。',
     concept: '把夜市開攤的節奏放進一條可以環視的走道。正面保留遠處的攤位，左右牆讓觀眾看見近處的燈、招牌和人影。',
     description: '從展間後方看整條夜市走道亮起來。兩側攤位和正前方的燈串接成同一條街，Suno 配樂《開攤鈴》伴著人群出現。'
   },
   {
     id: 'tide', soundOrder: 2, title: '潮水來了', english: 'The Tide Comes In', category: '水域', duration: '01:00', format: '三面牆與地板・有聲展間預覽',
-    cover: 'assets/tide-screen.webp', suno: 'https://suno.com/visual/ast_01a231a7-6279-709f-9782-2779dd65c456',
+    roomCover: true, cover: 'assets/tide-screen.webp', posterOnly: true,
     short: '四草濕地的水位漸高，林木的倒影延伸到腳邊，白鷺鷥飛過水道。',
     concept: '讓觀眾站在水道中央，從泥地、倒影和鳥的移動感受潮水進來的速度。',
     description: '水面從正面牆延伸到地板，兩側留給紅樹林和岸邊的生物。Suno 配樂《四草潮線》伴著潮汐變化，最後可以跟著白鷺鷥越過牆角。'
   },
   {
-    id: 'sidewalk', soundOrder: 1, youtube: 'https://youtu.be/cr0dyxeUfeg', title: '樹蔭下的早安', english: 'Good Morning in the Shade', category: '城市', duration: '00:36', format: '三面牆與地板空間模擬',
-    cover: 'assets/sidewalk-screen.webp',
+    id: 'sidewalk', soundOrder: 1, embedId: 'cr0dyxeUfeg', youtube: 'https://youtu.be/cr0dyxeUfeg', title: '樹蔭下的早安', english: 'Good Morning in the Shade', category: '城市', duration: '00:36', format: '三面牆與地板空間模擬',
+    roomCover: true, cover: 'assets/sidewalk-screen.webp',
     short: '沿著台南立人國小旁的人行道散步，兩位學童和三位居民迎面走來，揮手或點頭後從身旁經過。',
     concept: '在人行道上遇見熟人，一個揮手往往只有幾秒。作品把這段短暫的相遇放進三面牆：人先出現在前方，靠近時看向觀者，最後從眼角走過。腳下移動的磚紋、樹影和腳步聲，讓問候落在一段持續前進的路上。',
     description: '有聲版配上步伐與晨間散步的配樂。從展間後方觀看三面牆與地板同步投影。約第 6 秒和第 8～9 秒，兩位學童先後經過左、右牆角。現場放映請將三面牆版和地板版從 00:00 同步啟動，地板畫面上緣朝向正面牆，腳步、鳥鳴與街道聲由三面牆版輸出。',
