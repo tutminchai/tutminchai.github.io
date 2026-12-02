@@ -1,3 +1,4 @@
+// 站內預覽使用混入配樂的 MP4。Suno 提供音檔，完成混音後將影片路徑填入 previewVideo。
 const films = [
   {
     id: 'atlas', soundOrder: 6, title: '星圖修復室', english: 'The Star Atlas Workshop', category: '天空與宇宙', duration: '01:00', format: '三面牆與地板・有聲展間預覽',

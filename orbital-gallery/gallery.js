@@ -23,6 +23,9 @@ function assetUrl(film, suffix) {
   const version = film.assetVersion ? '?v=' + film.assetVersion : '';
   return 'assets/' + film.id + suffix + version;
 }
+function showsStill(film) {
+  return film.posterOnly && !film.previewVideo;
+}
 function showCollection(theme) {
   currentTheme = theme;
   let selection = films;
@@ -30,9 +33,9 @@ function showCollection(theme) {
   else if (theme !== themes[0]) selection = films.filter(film => film.category === theme);
   for (const button of filters.children) button.setAttribute('aria-pressed', String(button.textContent === theme));
   grid.innerHTML = selection.map((film, index) =>
-    `<a class="film-card" href="#work/${film.id}" aria-label="${film.posterOnly ? '查看' : '觀看'}《${film.title}》">
+    `<a class="film-card" href="#work/${film.id}" aria-label="${showsStill(film) ? '查看' : '觀看'}《${film.title}》">
       <div class="thumb"><img class="${film.roomCover ? 'room-cover' : ''}" src="${film.cover || assetUrl(film, '.webp')}" width="960" height="540" alt="" loading="${index < 3 ? 'eager' : 'lazy'}">
-        ${film.posterOnly ? '<span class="still-label">劇照</span>' : '<span class="thumb-play" aria-hidden="true"></span>'}<span class="duration">${clock}${film.duration}</span></div>
+        ${showsStill(film) ? '<span class="still-label">劇照</span>' : '<span class="thumb-play" aria-hidden="true"></span>'}<span class="duration">${clock}${film.duration}</span></div>
       <div class="card-label">${film.category}</div><h3>${film.title}</h3><p>${film.short}</p>
     </a>`).join('');
   document.querySelector('#filter-status').textContent = `${theme}，共 ${selection.length} 部作品`;
@@ -167,8 +170,8 @@ function showWork(film, fromCard) {
     if (film.youtube) youtubeLink.href = film.youtube;
     else youtubeLink.removeAttribute('href');
     const previous = document.getElementById('previous-screening');
-    previous.hidden = !film.previousScreening;
-    if (film.previousScreening) previous.href = film.previousScreening;
+    previous.hidden = !showsStill(film) || !film.previousScreening;
+    if (!previous.hidden) previous.href = film.previousScreening;
     else previous.removeAttribute('href');
     const projections = document.getElementById('work-projections');
     const projectionLinks = film.projectionLinks || [];
@@ -183,12 +186,14 @@ function showWork(film, fromCard) {
     projections.hidden = !projectionLinks.length;
     stopPreview();
     const still = document.getElementById('work-still');
-    player.hidden = Boolean(film.posterOnly || film.embedId);
-    still.hidden = !film.posterOnly;
-    if (film.posterOnly) {
+    const hasStill = showsStill(film);
+    const useEmbed = !film.previewVideo && film.embedId;
+    player.hidden = Boolean(hasStill || useEmbed);
+    still.hidden = !hasStill;
+    if (hasStill) {
       still.querySelector('img').src = assetUrl(film, '-screen.webp');
       still.querySelector('img').alt = film.title + '的展間劇照';
-    } else if (film.embedId) {
+    } else if (useEmbed) {
       playEmbedded(film, fromCard);
     } else {
       player.poster = assetUrl(film, '-screen.webp');
