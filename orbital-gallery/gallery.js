@@ -5,6 +5,10 @@ const dialog = document.querySelector('#work-dialog');
 const player = document.querySelector('#work-video');
 const youtubePlayer = document.querySelector('#sound-youtube');
 const closeButton = dialog.querySelector('.close-btn');
+const playbackNotice = document.getElementById('playback-notice');
+let embeddedController;
+let apiReady;
+let playRequest = 0;
 const soundTheme = '有聲展間預覽';
 const themes = ['全部作品', soundTheme, '天空與宇宙', '水域', '山林', '公路', '城市', '靜觀'];
 const latestFilm = films[0];
@@ -26,9 +30,9 @@ function showCollection(theme) {
   else if (theme !== themes[0]) selection = films.filter(film => film.category === theme);
   for (const button of filters.children) button.setAttribute('aria-pressed', String(button.textContent === theme));
   grid.innerHTML = selection.map((film, index) =>
-    `<a class="film-card" href="#work/${film.id}" aria-label="觀看《${film.title}》">
-      <div class="thumb"><img src="${film.cover || assetUrl(film, '.webp')}" width="960" height="540" alt="" loading="${index < 3 ? 'eager' : 'lazy'}">
-        <span class="thumb-play" aria-hidden="true"></span><span class="duration">${clock}${film.duration}</span></div>
+    `<a class="film-card" href="#work/${film.id}" aria-label="${film.posterOnly ? '查看' : '觀看'}《${film.title}》">
+      <div class="thumb"><img class="${film.roomCover ? 'room-cover' : ''}" src="${film.cover || assetUrl(film, '.webp')}" width="960" height="540" alt="" loading="${index < 3 ? 'eager' : 'lazy'}">
+        ${film.posterOnly ? '<span class="still-label">劇照</span>' : '<span class="thumb-play" aria-hidden="true"></span>'}<span class="duration">${clock}${film.duration}</span></div>
       <div class="card-label">${film.category}</div><h3>${film.title}</h3><p>${film.short}</p>
     </a>`).join('');
   document.querySelector('#filter-status').textContent = `${theme}，共 ${selection.length} 部作品`;
@@ -70,7 +74,87 @@ featured.forEach(id => {
 });
 showFeatured(featured[0]);
 
-function showWork(film, playNow) {
+function stopPreview() {
+  playRequest++;
+  playbackNotice.hidden = true;
+  if (embeddedController) {
+    embeddedController.destroy();
+    embeddedController = null;
+  }
+  youtubePlayer.replaceChildren();
+  youtubePlayer.hidden = true;
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
+}
+
+function playNative() {
+  const request = ++playRequest;
+  player.play().catch(async error => {
+    if (request !== playRequest || error.name !== 'NotAllowedError') return;
+    player.muted = true;
+    try {
+      await player.play();
+    } catch {
+      if (request === playRequest) {
+        playbackNotice.textContent = '請使用影片播放鍵開始觀看。';
+        playbackNotice.hidden = false;
+      }
+    }
+  });
+}
+
+function loadYouTubeControls() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (!apiReady) {
+    apiReady = new Promise((resolve, reject) => {
+      window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.onerror = () => { apiReady = null; script.remove(); reject(new Error('YouTube API')); };
+      document.head.append(script);
+    });
+  }
+  return apiReady;
+}
+
+function playEmbedded(film, fromCard) {
+  const request = playRequest;
+  const frame = document.createElement('iframe');
+  frame.title = film.title + '｜有聲展間預覽';
+  frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  const params = new URLSearchParams({
+    autoplay: '1', mute: fromCard ? '0' : '1', playsinline: '1', rel: '0',
+    enablejsapi: '1', origin: location.origin
+  });
+  frame.src = 'https://www.youtube-nocookie.com/embed/' + film.embedId + '?' + params;
+  youtubePlayer.hidden = false;
+  youtubePlayer.append(frame);
+  loadYouTubeControls().then(YT => {
+    if (request !== playRequest || !frame.isConnected) return;
+    embeddedController = new YT.Player(frame, {events: {
+      onReady: event => {
+        if (request === playRequest) event.target.playVideo();
+      },
+      onAutoplayBlocked: event => {
+        if (request === playRequest && !event.target.isMuted()) {
+          event.target.mute();
+          event.target.playVideo();
+        }
+      },
+      onError: () => {
+        if (request === playRequest) {
+          playbackNotice.textContent = '此瀏覽器無法載入影片，可使用下方的 YouTube 連結觀看。';
+          playbackNotice.hidden = false;
+        }
+      }
+    }});
+  }).catch(() => {});
+}
+
+function showWork(film, fromCard) {
   if (currentFilm !== film.id) {
     currentFilm = film.id;
     const content = {
@@ -82,6 +166,10 @@ function showWork(film, playNow) {
     youtubeLink.hidden = !film.youtube;
     if (film.youtube) youtubeLink.href = film.youtube;
     else youtubeLink.removeAttribute('href');
+    const previous = document.getElementById('previous-screening');
+    previous.hidden = !film.previousScreening;
+    if (film.previousScreening) previous.href = film.previousScreening;
+    else previous.removeAttribute('href');
     const projections = document.getElementById('work-projections');
     const projectionLinks = film.projectionLinks || [];
     projections.replaceChildren(...projectionLinks.map(({ label, url }) => {
@@ -93,32 +181,19 @@ function showWork(film, playNow) {
       return link;
     }));
     projections.hidden = !projectionLinks.length;
-    player.pause();
-    const external = document.getElementById('external-screen');
-    const videoId = film.soundOrder && film.youtube ? new URL(film.youtube).pathname.slice(1) : '';
-    player.hidden = Boolean(film.suno || videoId);
-    youtubePlayer.hidden = !videoId;
-    if (videoId) {
-      youtubePlayer.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?playsinline=1';
-      youtubePlayer.title = film.title + '｜YouTube 有聲展間預覽';
+    stopPreview();
+    const still = document.getElementById('work-still');
+    player.hidden = Boolean(film.posterOnly || film.embedId);
+    still.hidden = !film.posterOnly;
+    if (film.posterOnly) {
+      still.querySelector('img').src = assetUrl(film, '-screen.webp');
+      still.querySelector('img').alt = film.title + '的展間劇照';
+    } else if (film.embedId) {
+      playEmbedded(film, fromCard);
     } else {
-      youtubePlayer.removeAttribute('src');
-    }
-    external.hidden = !film.suno;
-    if (film.suno) {
-      player.removeAttribute('src');
-      player.load();
-      external.href = film.suno;
-      external.querySelector('img').src = film.cover;
-      external.setAttribute('aria-label', '在 Suno 觀看《' + film.title + '》有聲預覽（另開分頁）');
-    } else if (videoId) {
-      external.removeAttribute('href');
-      player.removeAttribute('src');
-      player.load();
-    } else {
-      external.removeAttribute('href');
       player.poster = assetUrl(film, '-screen.webp');
       player.src = film.previewVideo || assetUrl(film, '.mp4');
+      player.muted = false;
     }
     player.setAttribute('aria-label', film.title + '，' + film.format);
     document.title = film.title + '｜星間映廊';
@@ -126,24 +201,22 @@ function showWork(film, playNow) {
   if (!dialog.open) dialog.showModal();
   document.body.classList.add('modal');
   dialog.scrollTop = 0;
-  if (playNow && !player.hidden) player.play().catch(() => {});
+  if (!player.hidden) playNative();
 }
 function dismissWork() {
   if (!dialog.open) return;
-  youtubePlayer.removeAttribute('src');
-  player.pause();
-  player.removeAttribute('src');
-  player.load();
+  stopPreview();
+  document.getElementById('previous-screening').removeAttribute('href');
   dialog.close();
   document.body.classList.remove('modal');
   currentFilm = null;
   document.title = '星間映廊｜謝旻儕的沉浸式影像作品集';
   if (lastOpener && lastOpener.isConnected) lastOpener.focus({preventScroll:true});
 }
-function syncRoute(playNow = false) {
+function syncRoute(fromCard = false) {
   const match = /^#work\/([a-z]+)$/.exec(location.hash);
   const film = match && (match[1] === 'latest' ? latestFilm : byId.get(match[1]));
-  if (film) showWork(film, playNow);
+  if (film) showWork(film, fromCard);
   else {
     dismissWork();
     if (location.hash === '#sound-previews') showCollection(soundTheme);
@@ -170,7 +243,10 @@ document.addEventListener('click', event => {
   syncRoute(true);
 });
 window.addEventListener('hashchange', () => syncRoute());
-window.addEventListener('pagehide', () => player.pause());
+window.addEventListener('pagehide', () => {
+  player.pause();
+  embeddedController?.pauseVideo();
+});
 syncRoute();
 
 const navLinks = Array.from(document.querySelectorAll('.mast nav a'));
