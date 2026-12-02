@@ -121,6 +121,13 @@ function loadYouTubeControls() {
   return apiReady;
 }
 
+function setNativeSource(film, source) {
+  player.hidden = false;
+  player.poster = assetUrl(film, '-screen.webp');
+  player.src = source;
+  player.muted = false;
+}
+
 function playEmbedded(film, fromCard) {
   const request = playRequest;
   const frame = document.createElement('iframe');
@@ -148,10 +155,16 @@ function playEmbedded(film, fromCard) {
         }
       },
       onError: () => {
-        if (request === playRequest) {
+        if (request !== playRequest) return;
+        if (film.fallbackVideo) {
+          stopPreview();
+          setNativeSource(film, film.fallbackVideo);
+          playbackNotice.textContent = '現正播放原版展間模擬，含腳步與街道聲。下方 YouTube 連結可觀看新版配樂版。';
+          playNative();
+        } else {
           playbackNotice.textContent = '此瀏覽器無法載入影片，可使用下方的 YouTube 連結觀看。';
-          playbackNotice.hidden = false;
         }
+        playbackNotice.hidden = false;
       }
     }});
   }).catch(() => {});
@@ -196,9 +209,7 @@ function showWork(film, fromCard) {
     } else if (useEmbed) {
       playEmbedded(film, fromCard);
     } else {
-      player.poster = assetUrl(film, '-screen.webp');
-      player.src = film.previewVideo || assetUrl(film, '.mp4');
-      player.muted = false;
+      setNativeSource(film, film.previewVideo || assetUrl(film, '.mp4'));
     }
     player.setAttribute('aria-label', film.title + '，' + film.format);
     document.title = film.title + '｜星間映廊';

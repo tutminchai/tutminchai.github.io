@@ -36,7 +36,7 @@ const films = [
     description: '水面從正面牆延伸到地板，兩側留給紅樹林和岸邊的生物。Suno 配樂《四草潮線》伴著潮汐變化，最後可以跟著白鷺鷥越過牆角。'
   },
   {
-    id: 'sidewalk', soundOrder: 1, embedId: 'cr0dyxeUfeg', youtube: 'https://youtu.be/cr0dyxeUfeg', title: '樹蔭下的早安', english: 'Good Morning in the Shade', category: '城市', duration: '00:36', format: '三面牆與地板空間模擬',
+    id: 'sidewalk', soundOrder: 1, embedId: 'cr0dyxeUfeg', fallbackVideo: 'assets/sidewalk.mp4', youtube: 'https://youtu.be/cr0dyxeUfeg', title: '樹蔭下的早安', english: 'Good Morning in the Shade', category: '城市', duration: '00:36', format: '三面牆與地板空間模擬',
     roomCover: true, cover: 'assets/sidewalk-screen.webp',
     short: '沿著台南立人國小旁的人行道散步，兩位學童和三位居民迎面走來，揮手或點頭後從身旁經過。',
     concept: '在人行道上遇見熟人，一個揮手往往只有幾秒。作品把這段短暫的相遇放進三面牆：人先出現在前方，靠近時看向觀者，最後從眼角走過。腳下移動的磚紋、樹影和腳步聲，讓問候落在一段持續前進的路上。',
