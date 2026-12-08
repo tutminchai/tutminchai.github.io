@@ -32,3 +32,14 @@ dialog{color:var(--ink);background:#141821;border:1px solid #42464f;border-radiu
 #work-still img{display:block;width:100%;max-height:50dvh;object-fit:contain}
 #work-still figcaption{padding:.5rem 1rem;color:var(--gold-light);font-size:.9rem;text-align:center}
 .still-label{position:absolute;z-index:1;left:12px;bottom:11px;padding:3px 9px;border-radius:3px;color:white;background:#090c14bb;font-size:.8rem}
+
+.archive-summary { margin-top: .5rem; line-height: 1.65; color: var(--muted); }
+.screening-notes { margin-top: 1.6rem; padding-top: 1.1rem; border-top: 1px solid #343842; }
+.screening-notes h3 { font-size: 1.16rem; color: #ecd8b5; }
+.screening-notes dl { margin: .7rem 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .65rem 1.4rem; }
+.screening-notes dt { font-weight: 600; color: var(--ink); }
+.screening-notes dd { margin: 0; line-height: 1.7; color: #cbd0db; }
+@media (max-width: 640px) {
+  .screening-notes dl { grid-template-columns: 1fr; gap: .2rem; }
+  .screening-notes dd + dt { margin-top: .6rem; }
+}

@@ -10,10 +10,17 @@ let embeddedController;
 let apiReady;
 let playRequest = 0;
 const soundTheme = '有聲展間預覽';
-const themes = ['全部作品', soundTheme, '天空與宇宙', '水域', '山林', '公路', '城市', '靜觀'];
+const floorTheme = '含地面投影';
+const themes = ['全部作品', floorTheme, soundTheme, '天空與宇宙', '水域', '山林', '公路', '城市', '靜觀'];
 const latestFilm = films[0];
-const featured = [...new Set([latestFilm.id, 'cosmos', 'cedar', 'flight'])];
+const featured = ['torii', latestFilm.id, 'cosmos', 'cedar', 'flight'];
 const byId = new Map(films.map(film => [film.id, film]));
+const totalSeconds = films.reduce((total, film) => {
+  const [minutes, seconds] = film.duration.split(':').map(Number);
+  return total + minutes * 60 + seconds;
+}, 0);
+document.getElementById('archive-summary').textContent =
+  `${films.length} 部作品，總片長 ${Math.floor(totalSeconds / 60)} 分 ${totalSeconds % 60} 秒，其中 ${films.filter(film => film.hasFloor).length} 部提供地面投影。`;
 let lastOpener;
 let currentFilm;
 let currentTheme = themes[0];
@@ -30,6 +37,7 @@ function showCollection(theme) {
   currentTheme = theme;
   let selection = films;
   if (theme === soundTheme) selection = films.filter(film => film.soundOrder).sort((a, b) => a.soundOrder - b.soundOrder);
+  else if (theme === floorTheme) selection = films.filter(film => film.hasFloor);
   else if (theme !== themes[0]) selection = films.filter(film => film.category === theme);
   for (const button of filters.children) button.setAttribute('aria-pressed', String(button.textContent === theme));
   grid.innerHTML = selection.map((film, index) =>
@@ -60,8 +68,7 @@ function showFeatured(id) {
   const cover = id === 'cosmos' ? 'assets/gallery-hero.webp' : (film.cover || assetUrl(film, '.webp'));
   heroArt.querySelector('source').srcset = id === 'cosmos' ? 'assets/gallery-hero-small.webp' : cover;
   heroArt.querySelector('img').src = cover;
-  const isLatest = id === latestFilm.id;
-  document.getElementById('featured-label').textContent = isLatest ? '最新作品' : '精選映像';
+  document.getElementById('featured-label').textContent = id === 'torii' ? '放映版本更新' : '精選映像';
   document.querySelector('#featured-name').textContent = film.title;
   const watch = document.querySelector('#featured-watch');
   watch.href = '#work/' + id;
@@ -183,7 +190,7 @@ function showWork(film, fromCard) {
     if (film.youtube) youtubeLink.href = film.youtube;
     else youtubeLink.removeAttribute('href');
     const previous = document.getElementById('previous-screening');
-    previous.hidden = !showsStill(film) || !film.previousScreening;
+    previous.hidden = !film.previousScreening;
     if (!previous.hidden) previous.href = film.previousScreening;
     else previous.removeAttribute('href');
     const projections = document.getElementById('work-projections');
@@ -197,6 +204,16 @@ function showWork(film, fromCard) {
       return link;
     }));
     projections.hidden = !projectionLinks.length;
+    const screening = document.getElementById('screening-notes');
+    const notes = film.screeningNotes || [];
+    screening.hidden = !notes.length;
+    document.getElementById('screening-list').replaceChildren(...notes.flatMap(({title, detail}) => {
+      const term = document.createElement('dt');
+      term.textContent = title;
+      const description = document.createElement('dd');
+      description.textContent = detail;
+      return [term, description];
+    }));
     stopPreview();
     const still = document.getElementById('work-still');
     const hasStill = showsStill(film);
@@ -295,4 +312,3 @@ if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
     fullscreen.setAttribute('aria-label',label);
   });
 }
-

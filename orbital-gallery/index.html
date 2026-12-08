@@ -7,9 +7,9 @@
 <meta name="description" content="謝旻儕的沉浸式影像作品集。走進三面牆投影的星空、山林與旅途，觀看作品與創作理念。">
 <title>星間映廊｜謝旻儕的沉浸式影像作品集</title>
 <link rel="icon" href="assets/orbit.svg" type="image/svg+xml">
-<link rel="stylesheet" href="gallery.css?v=screening-20261202c">
-<script defer src="collection.js?v=screening-20261202c"></script>
-<script defer src="gallery.js?v=screening-20261202c"></script>
+<link rel="stylesheet" href="gallery.css?v=screening-20261208">
+<script defer src="collection.js?v=screening-20261208"></script>
+<script defer src="gallery.js?v=screening-20261208"></script>
 </head>
 <body>
 <a class="skip" href="#collection">跳至作品展廊</a>
@@ -25,7 +25,7 @@
 </header>
 <main>
 <section class="hero" aria-labelledby="hero-title">
-  <picture id="hero-art"><source media="(max-width: 640px)" srcset="assets/atlas-screen.webp"><img src="assets/atlas-screen.webp" alt="" fetchpriority="high" width="960" height="540"></picture>
+  <picture id="hero-art"><source media="(max-width: 640px)" srcset="assets/torii.webp"><img src="assets/torii.webp" alt="" fetchpriority="high" width="960" height="540"></picture>
   <div class="wrap hero-in">
     <div class="hero-copy">
       <p class="kicker hero-kicker"><span></span>IMMERSIVE FILM PORTFOLIO</p>
@@ -33,17 +33,17 @@
       <p class="intro">沿著光的軌跡，從星海走進山林。<br>在三面牆之間，觀看風景如何成為空間。</p>
       <div class="hero-actions">
         <a class="primary" href="#collection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><rect x="14" y="14" width="6.5" height="6.5" rx="1"/></svg>瀏覽作品</a>
-        <a class="play-link" id="featured-watch" href="#work/latest"><span class="round-play" aria-hidden="true"></span><span id="featured-caption">觀看《星圖修復室》</span></a>
+        <a class="play-link" id="featured-watch" href="#work/torii"><span class="round-play" aria-hidden="true"></span><span id="featured-caption">觀看《星渡風之庭・穿越鳥居》</span></a>
       </div>
     </div>
     <div class="feature-nav" aria-label="首頁精選作品">
-      <div class="feature-name"><span class="feature-star">✧</span><span id="featured-label">最新作品</span><i></i><strong id="featured-name">星圖修復室</strong></div>
+      <div class="feature-name"><span class="feature-star">✧</span><span id="featured-label">放映版本更新</span><i></i><strong id="featured-name">星渡風之庭・穿越鳥居</strong></div>
       <div class="feature-dots" role="group" aria-label="切換精選映像"></div>
     </div>
   </div>
 </section>
 <section class="wrap collection" id="collection" aria-labelledby="collection-title">
-  <div class="section-top" id="sound-previews"><div><p class="kicker"><span></span>FILM ARCHIVE</p><h2 id="collection-title">作品展廊</h2><a href="https://www.youtube.com/playlist?list=PLaXTlnnDMKCo" class="sound-playlist" target="_blank" rel="noopener noreferrer">YouTube 沉浸式影片播放清單 ↗</a></div>
+  <div class="section-top" id="sound-previews"><div><p class="kicker"><span></span>FILM ARCHIVE</p><h2 id="collection-title">作品展廊</h2><p class="archive-summary" id="archive-summary"></p><a href="https://www.youtube.com/playlist?list=PLaXTlnnDMKCo" class="sound-playlist" target="_blank" rel="noopener noreferrer">YouTube 沉浸式影片播放清單 ↗</a></div>
     <div class="filters" role="group" aria-label="依作品主題篩選"></div>
   </div>
   <p id="filter-status" class="sr" role="status"></p>
@@ -67,8 +67,8 @@
   <p id="playback-notice" role="status" hidden></p>
   <div class="work-text"><p class="work-meta" id="work-meta"></p><h2 id="work-name"></h2><p class="work-en" lang="en" id="work-en"></p>
     <div class="notes"><section><h3>創作理念</h3><p id="work-concept"></p></section><section><h3>作品敘述</h3><p id="work-description"></p><a id="work-youtube" target="_blank" rel="noopener noreferrer" hidden>在 YouTube 觀看 ↗</a><a id="previous-screening" target="_blank" rel="noopener noreferrer" hidden>先前發布的有聲版（Suno）</a><div id="work-projections" hidden></div></section></div>
+    <section class="screening-notes" id="screening-notes" aria-labelledby="screening-title" hidden><h3 id="screening-title">現場放映</h3><dl id="screening-list"></dl></section>
   </div>
 </article></dialog>
 <noscript><p class="wrap">請啟用 JavaScript 以瀏覽作品及播放影片。</p></noscript>
 </body></html>
-
