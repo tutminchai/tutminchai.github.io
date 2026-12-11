@@ -53,7 +53,13 @@ const viewer=document.querySelector('#viewer'), status=document.querySelector('#
 const spin=document.querySelector('#spin'), buttons=[...document.querySelectorAll('[data-item]')];
 let key, retry=false, timer, selection=0;
 function failure(){status.textContent='';problem.hidden=false}
-function setView(){viewer.cameraTarget='auto auto auto';viewer.cameraOrbit='25deg 67deg auto';viewer.fieldOfView='30deg';viewer.jumpCameraToGoal?.()}
+function setView(){
+  const isPad=key==='03';
+  viewer.cameraTarget='auto auto auto';
+  viewer.cameraOrbit=isPad?'189deg 36deg auto':'25deg 67deg auto';
+  viewer.fieldOfView=isPad?'24deg':'30deg';
+  viewer.jumpCameraToGoal?.();
+}
 function pick(id){
   key=Object.hasOwn(items,id)?id:'03';const file='M01_01_'+key+'.glb';
   selection++;const turn=selection;
