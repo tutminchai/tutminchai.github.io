@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f7f5">
+<meta name="robots" content="noindex">
+<title>急救車器材 3D 模型｜謝旻儕</title>
+<style>
+:root{color-scheme:light;--ink:#172f2d;--muted:#485f5d;--teal:#155951;--rule:#b9cbc6;--paper:#f8f9f6;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.55}
+main{max-width:1080px;margin:0 auto;padding:clamp(16px,3.2vw,44px) clamp(15px,4vw,52px) 24px}
+header{border-bottom:1px solid var(--rule);padding-bottom:clamp(12px,2vw,20px)}
+.eyebrow{color:var(--teal);font-size:.875rem;letter-spacing:.08em;margin:0 0 .3em}
+h1{font:600 clamp(1.7rem,4vw,2.9rem)/1.22 "Songti TC","Noto Serif TC",serif;letter-spacing:.03em;margin:0}
+h2{font-size:clamp(1.15rem,2vw,1.5rem);margin:0;letter-spacing:.03em}
+.study{display:grid;grid-template-columns:minmax(0,1fr) 222px;gap:clamp(20px,4vw,48px);margin-top:clamp(14px,2.5vw,30px)}
+.viewport{position:relative;overflow:hidden;background:radial-gradient(ellipse at 48% 43%,#f3f6f5,#d6e2e0);border:1px solid #c9d7d4;border-radius:12px}
+model-viewer{display:block;width:100%;height:clamp(290px,55vh,505px);--poster-color:transparent;--progress-bar-color:var(--teal);touch-action:pan-y}
+.info{padding:0 0 16px}label,.group-label{font-size:.94rem;color:var(--muted)}
+.tools,.choices{display:flex;gap:7px;flex-wrap:wrap}button{appearance:none;background:#fff;border:1px solid #a8bcb5;color:var(--ink);padding:.48rem .8rem;border-radius:7px;cursor:pointer;font:inherit;min-height:43px}
+button:hover{border-color:var(--teal);background:#edf4ef}button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+button:focus-visible,a:focus-visible,model-viewer:focus-visible{outline:3px solid #ab5c1c;outline-offset:3px}
+.tools{justify-content:flex-end;margin-top:8px}.tools button{font-size:.9rem;background:transparent;min-height:40px}.choice{width:100%;text-align:left}
+.choices{margin:6px 0 20px}.hint{margin:4px 0 0;font-size:.94rem;color:var(--muted)}
+.figure-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.status{font-size:.88rem;color:var(--muted)}.status:empty{display:none}
+.error{padding:.7rem 1rem;background:#fff2df;border-top:1px solid var(--rule)}[hidden]{display:none!important}
+a{color:var(--teal);text-underline-offset:.2em}footer{border-top:1px solid var(--rule);margin-top:20px;padding-top:12px;color:var(--muted);font-size:.9rem}
+@media(max-width:720px){.study{display:flex;flex-direction:column;gap:14px}.info{padding:0}.choices{margin:5px 0 8px}.choice{width:auto;flex:1;text-align:center;white-space:nowrap}.group-label{margin:0}.viewport model-viewer{height:clamp(210px,38svh,360px)}.tools{margin-top:5px}.hint{font-size:.875rem}footer{margin-top:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body><main>
+<header><p class="eyebrow">混合實境急救車模擬訓練計畫</p><h1>急救車器材 3D 模型</h1></header>
+<section class="study" aria-label="互動模型">
+<div><div class="figure-head"><h2 id="name">酒精棉片</h2><span class="status" id="status" role="status" aria-live="polite">模型載入中…</span></div>
+<div class="viewport"><model-viewer id="viewer" alt="酒精棉片的立體模型" camera-controls touch-action="pan-y" loading="eager" shadow-intensity=".65" exposure="1" interaction-prompt="none" camera-orbit="25deg 67deg auto" field-of-view="30deg" min-field-of-view="12deg" max-field-of-view="55deg"></model-viewer>
+<div id="problem" class="error" hidden>此裝置暫時無法顯示模型。<a id="backup" href="https://3dviewer.net/embed.html#model=https://debby-0701.github.io/Medicine-test/models/M01_01_03.glb">使用備用檢視器</a></div></div>
+<div class="tools"><button type="button" id="spin" aria-pressed="false">自動旋轉</button><button type="button" id="reset">重設視角</button></div></div>
+<div class="info"><p class="group-label" id="choose">選擇器材</p><div class="choices" role="group" aria-labelledby="choose">
+<button class="choice" data-item="03" aria-pressed="true">酒精棉片</button><button class="choice" data-item="01" aria-pressed="false">針頭（一）</button><button class="choice" data-item="02" aria-pressed="false">針頭（二）</button></div>
+<p class="hint">拖曳可旋轉模型，雙指或滑鼠滾輪可縮放。</p></div>
+</section><footer><a href="https://debby-0701.github.io/Medicine-test/">查閱急救車藥品與用物圖鑑</a></footer>
+<noscript><p>請開啟 JavaScript 以操作模型。</p></noscript>
+</main>
+<script type="module">
+const items = {'01':'針頭（一）','02':'針頭（二）','03':'酒精棉片'};
+const source = 'https://debby-0701.github.io/Medicine-test/models/';
+const archive = 'https://cdn.jsdelivr.net/gh/debby-0701/Medicine-test@5d708fbe64ae70cffb78e64c4c61953c4085f289/models/';
+const libraries = ['https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js','https://cdn.jsdelivr.net/npm/@google/model-viewer@3.4.0/dist/model-viewer.min.js'];
+const viewer=document.querySelector('#viewer'), status=document.querySelector('#status'), problem=document.querySelector('#problem');
+const spin=document.querySelector('#spin'), buttons=[...document.querySelectorAll('[data-item]')];
+let key, retry=false, timer, selection=0;
+function failure(){status.textContent='';problem.hidden=false}
+function setView(){viewer.cameraTarget='auto auto auto';viewer.cameraOrbit='25deg 67deg auto';viewer.fieldOfView='30deg';viewer.jumpCameraToGoal?.()}
+function pick(id){
+  key=Object.hasOwn(items,id)?id:'03';const file='M01_01_'+key+'.glb';
+  selection++;const turn=selection;
+  retry=false;problem.hidden=true;status.textContent='模型載入中…';
+  document.querySelector('#name').textContent=items[key];viewer.alt=items[key]+'的立體模型';
+  document.querySelector('#backup').href='https://3dviewer.net/embed.html#model='+source+file;
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.item===key)));
+  viewer.autoRotate=false;spin.setAttribute('aria-pressed','false');
+  viewer.src=source+file;setView();
+  clearTimeout(timer);timer=setTimeout(()=>{if(turn===selection&&!viewer.loaded) failure()},24000);
+}
+viewer.addEventListener('load',()=>{clearTimeout(timer);status.textContent='';problem.hidden=true;setView()});
+viewer.addEventListener('error',()=>{if(!key)return;if(!retry){retry=true;viewer.src=archive+'M01_01_'+key+'.glb'}else{clearTimeout(timer);failure()}});
+buttons.forEach(button=>button.addEventListener('click',()=>{if(key!==button.dataset.item||!viewer.loaded)pick(button.dataset.item)}));
+spin.addEventListener('click',()=>{viewer.autoRotate=!viewer.autoRotate;spin.setAttribute('aria-pressed',String(viewer.autoRotate))});
+document.querySelector('#reset').addEventListener('click',()=>{viewer.autoRotate=false;spin.setAttribute('aria-pressed','false');setView()});
+async function start(){
+  for(const location of libraries){
+    try{await import(location);await customElements.whenDefined('model-viewer');pick('03');return}catch(error){/* Try the other published build. */}
+  }
+  failure();
+}
+start();
+</script></body></html>
