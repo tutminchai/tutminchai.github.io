@@ -1,5 +1,17 @@
-// 站內預覽使用混入配樂的 MP4。Suno 提供音檔，完成混音後將影片路徑填入 previewVideo。
+// 站內影音預覽使用 previewVideo，YouTube 放映版本使用 embedId。
 const films = [
+  {
+    hasFloor: true,
+    id: 'tidewing', title: '潮光之翼', english: 'Tidewing', category: '水域', duration: '01:00', format: '三面牆有聲投影版・5760 × 1080',
+    cover: 'assets/tidewing-screen.webp', embedId: 'cqhTLpXOMp4', youtube: 'https://youtu.be/cqhTLpXOMp4',
+    short: '玫瑰色的魟魚潛入腳邊的水光，藍色的魟魚從海床緩緩升起。',
+    concept: '當魟魚游到牆腳，牠的去向要低頭才看得見。胸鰭和長尾接連越過轉角，觀眾跟著轉身、俯視，再抬頭。這一趟短短的下潛，讓牆面與地板連成一片海。',
+    description: '細小的魚群游過兩側珊瑚。第 22 秒，琴音逐級落下，玫瑰色魟魚從正面牆滑進地板。水光轉為靛紫，第 49 秒，弦樂隨著藍色魟魚回到牆上。原創配樂〈水下微光〉以琴音、弦樂和氣泡聲交織而成。',
+    screeningNotes: [
+      { title: '線上觀看', detail: '封面是牆面與地板的空間模擬。影片依序並排呈現左牆、正面牆及右牆，魟魚游入地板時會離開畫面。建議橫向全螢幕觀看。' },
+      { title: 'D105 放映', detail: '每面牆 1920 × 1080，地板 1920 × 1920。兩路以每秒 30 格同步循環，立體聲由牆面端播放。' }
+    ]
+  },
   {
     hasFloor: true,
     id: 'bluegrove', title: '藍森蝶夢', english: 'Butterfly Dreams in the Blue Grove', category: '山林', duration: '01:00', format: '三面牆有聲投影版・5760 × 1080',
