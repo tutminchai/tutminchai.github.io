@@ -2,6 +2,18 @@
 const films = [
   {
     hasFloor: true,
+    id: 'bluegrove', title: '藍森蝶夢', english: 'Butterfly Dreams in the Blue Grove', category: '山林', duration: '01:00', format: '三面牆有聲投影版・5760 × 1080',
+    cover: 'assets/bluegrove-screen.webp', embedId: 'SMjuk0P_5Oo', youtube: 'https://youtu.be/SMjuk0P_5Oo',
+    short: '一顆氣泡從睡蓮間升起。泡影散開，藍閃蝶穿過林間的光束，飛向兩側。',
+    concept: '在林間遇見蝴蝶，腳步會停下來，目光卻跟著牠走。站在展間中央，先低頭看腳邊的池水，再隨著蝶群抬起頭，轉身望向樹林深處。',
+    description: '鳥鳴伴著流水聲，青色的光斜照進鈷藍色的樹林。睡蓮在水面上綻放，第一隻藍閃蝶從正面飛向右牆。牠繞回池畔，翅尖掠過水面，最後又飛到眼前。',
+    screeningNotes: [
+      { title: '線上觀看', detail: '封面取自正面牆。影片由左至右並排呈現左牆、正面牆與右牆，建議橫向全螢幕觀看。' },
+      { title: 'D105 放映', detail: '左右牆與正面牆垂直，每面 1920 × 1080，地板為 1920 × 1920。牆面與地板以每秒 30 格從 00:00 同步循環，聲音由牆面端播放。' }
+    ]
+  },
+  {
+    hasFloor: true,
     id: 'helios', title: '日輪之海・流光穿行', english: 'Sea of the Sun · Passage of Light', category: '水域', duration: '01:00', format: '三面牆有聲投影版・5760 × 1080',
     cover: 'assets/helios-screen.webp', embedId: 'hKV8YVDExmA', youtube: 'https://youtu.be/hKV8YVDExmA',
     short: '金橙色的魚游過日輪，一道道光環從海面升起，沿著兩側牆面掠過。',
