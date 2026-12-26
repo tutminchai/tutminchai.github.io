@@ -13,7 +13,7 @@ const soundTheme = '有聲展間預覽';
 const floorTheme = '含地面投影';
 const themes = ['全部作品', floorTheme, soundTheme, '天空與宇宙', '水域', '山林', '公路', '城市', '靜觀'];
 const latestFilm = films[0];
-const featured = ['torii', latestFilm.id, 'cosmos', 'cedar', 'flight'];
+const featured = [latestFilm.id, 'torii', 'cosmos', 'cedar', 'flight'];
 const byId = new Map(films.map(film => [film.id, film]));
 const totalSeconds = films.reduce((total, film) => {
   const [minutes, seconds] = film.duration.split(':').map(Number);
@@ -68,7 +68,7 @@ function showFeatured(id) {
   const cover = id === 'cosmos' ? 'assets/gallery-hero.webp' : (film.cover || assetUrl(film, '.webp'));
   heroArt.querySelector('source').srcset = id === 'cosmos' ? 'assets/gallery-hero-small.webp' : cover;
   heroArt.querySelector('img').src = cover;
-  document.getElementById('featured-label').textContent = id === 'torii' ? '放映版本更新' : '精選映像';
+  document.getElementById('featured-label').textContent = id === latestFilm.id ? '最新作品' : id === 'torii' ? '放映版本更新' : '精選映像';
   document.querySelector('#featured-name').textContent = film.title;
   const watch = document.querySelector('#featured-watch');
   watch.href = '#work/' + id;
@@ -138,7 +138,7 @@ function setNativeSource(film, source) {
 function playEmbedded(film, fromCard) {
   const request = playRequest;
   const frame = document.createElement('iframe');
-  frame.title = film.title + '｜有聲展間預覽';
+  frame.title = film.title + '｜' + film.format;
   frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
   frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';

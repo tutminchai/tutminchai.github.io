@@ -2,6 +2,18 @@
 const films = [
   {
     hasFloor: true,
+    id: 'helios', title: '日輪之海・流光穿行', english: 'Sea of the Sun · Passage of Light', category: '水域', duration: '01:00', format: '三面牆有聲投影版・5760 × 1080',
+    cover: 'assets/helios-screen.webp', embedId: 'hKV8YVDExmA', youtube: 'https://youtu.be/hKV8YVDExmA',
+    short: '金橙色的魚游過日輪，一道道光環從海面升起，沿著兩側牆面掠過。',
+    concept: '先追著魚的身影，從左向右望過整片海。等目光停在遠方的日輪上，一圈圈光環迎面而來。站在原地的人，也像在朝著夕陽前進。',
+    description: '金橙色與銀藍色的魚先後游過日輪，聲音跟著牠們從左牆移向右牆。八道光環依序展開，每當光柱越過牆角，地面的光帶便從正面牆下緣滑向腳邊。',
+    screeningNotes: [
+      { title: '線上觀看', detail: '封面呈現 D105 的牆面與地板。影片將左牆、正面牆和右牆由左至右並排，建議橫向全螢幕觀看。' },
+      { title: 'D105 放映', detail: '三面牆各為 1920 × 1080，地板為 1920 × 1920。兩路影片以每秒 30 格從 00:00 同步循環，立體聲由三面牆端播放。' }
+    ]
+  },
+  {
+    hasFloor: true,
     id: 'atlas', soundOrder: 6, title: '星圖修復室', english: 'The Star Atlas Workshop', category: '天空與宇宙', duration: '01:00', format: '三面牆與地板・有聲展間預覽',
     roomCover: true, cover: 'assets/atlas-screen.webp', embedId: '1Y0Juytot-o', youtube: 'https://youtu.be/1Y0Juytot-o',
     short: '三片星圖從兩側和腳前升起，接成一頭越過牆角的星鯨。',
