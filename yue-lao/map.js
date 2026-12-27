@@ -36,7 +36,7 @@ function select(i,url=true){
  $('diorama').dataset.sea=String(idx>=4);
  $('title').textContent=t.name;$('story').textContent=t.story;$('ribbon').textContent=t.nickname;
  $('seal').innerHTML=stamped(t)?stamp(t):'';$('count').textContent=countStamps()+'/8';
- $('cover').src=t.id+'.webp?v=30a';$('cover').alt=t.name+'・'+t.nickname+'的 3D 場景';
+ $('cover').src=t.id+'.webp?v=31b';$('cover').alt=t.name+'・'+t.nickname+'的 3D 場景';
  $('enter').href='./tour.html?site='+t.id;
  if(url)history.replaceState(null,'','?site='+t.id);
  request()
@@ -156,7 +156,7 @@ function certificate(){
 async function selfie(){
  const t=temples[idx];
  show('與'+t.nickname+'合照','<p>用前鏡頭拍一張府城紀念照。照片只在裝置上處理，不會上傳。請在允許拍攝的地方使用。</p><video id="cameraFeed" autoplay playsinline muted></video><canvas id="card" width="900" height="1120" hidden></canvas><button id="snap" class="action">開啟前鏡頭</button><div hidden id="exports">'+saveUI+'</div>');
- const c=$('card'),a=c.getContext('2d'),video=$('cameraFeed'),btn=$('snap'),img=new Image();img.src=t.id+'.webp?v=30a';
+ const c=$('card'),a=c.getContext('2d'),video=$('cameraFeed'),btn=$('snap'),img=new Image();img.src=t.id+'.webp?v=31b';
  let ready=false;
  function draw(){
    if(!stream)return;
