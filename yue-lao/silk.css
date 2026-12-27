@@ -76,3 +76,18 @@ html{--x:max(13px,env(safe-area-inset-left));--tx:max(12px,env(safe-area-inset-t
 #unpin{position:absolute;right:3px;top:3px;border-radius:50%;width:33px;height:33px;color:#fff;font:24px Arial;background:#201c19cf}
 @media(max-width:690px){#inset{top:calc(var(--tx) + 106px);width:35vw}#realSmall{max-height:19vh}}
 @media(max-height:490px){#inset{top:calc(var(--tx) + 52px);width:21vw}#realSmall{max-height:28vh}}
+
+#article .refTabs{display:flex;flex-wrap:wrap;gap:5px}
+#article .refTabs button{flex:1 0 auto;min-width:46px;white-space:nowrap;font-size:14px}
+#article #seePhoto{display:block;padding:0;position:relative;width:100%;border:0;cursor:zoom-in}
+#seePhoto span{position:absolute;bottom:7px;right:7px;background:#112927ed;border-radius:14px;padding:5px 11px;color:#fff5de;font-size:13px}
+#realDialog{padding:0;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;background:#0a191a;color:#fff3d6;border:0;touch-action:auto}
+#realDialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#realDialog::backdrop{background:#0a191a}
+#photoBar{display:flex;align-items:center;gap:9px;padding:calc(9px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));background:#153532}
+#photoCaption{flex:1;font-family:var(--book);font-size:clamp(14px,3.8vw,19px)}
+#photoBar button{border-radius:28px;border:1px solid #c6af85;padding:8px 13px;font-size:14px;min-height:42px}
+#closeReal{color:#153532;background:#fff3d6}
+#picPan{min-width:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
+#realFull{display:block;object-fit:contain;width:100%;height:100%;cursor:zoom-in}
+#picPan[data-zoom="2"] #realFull{width:200%;height:200%;cursor:zoom-out}
