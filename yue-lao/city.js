@@ -148,6 +148,95 @@ function moonCity(C,turn=0,selected=0,scale=1){
    const [x,y]=roof(0,0);dot(x,y-8*k,6*k,'#fff2b0');dot(x,y-8*k,4*k,'#ec5533')
  }
  const verm=['#c76732','#d67c42','#bd5831','#b54b2f'],jade=['#417369','#49847a','#39665e','#395343'],slate=['#637472','#718588','#5d7072','#526368'];
+ // Distinct street-side details. All heights, courtyards, flags and gate beams use
+ // the same orthographic coordinates as the roof ridges and platform below.
+ const ochre='#e8a34a',light='#ffdd93',red='#aa3726',bone='#f6e0bb',grey='#a79075',ink='#452622';
+ function ridge(F,u,v,H,w,d,pal,peak=10){
+   const pt=(q,t)=>F(u+q*w*(.411+t*.116),v+(t-.37)*d,H+peak*((1-t)**1.6+Math.abs(q)**4*.56));
+   for(let t=0;t<4;t++){
+     const pts=[];
+     for(let j=-10;j<=10;j++)pts.push(pt(j/10,t*.25));
+     for(let j=10;j>=-10;j--)pts.push(pt(j/10,(t+1)*.25));
+     brush(pal[t],pts,1,true);
+   }
+   for(let j=-7;j<=7;j++)brush('#f9e4a378',[pt(j/7,0),pt(j/7,.45),pt(j/7,1)],1.25);
+   for(let t of [0,1]){
+     let pts=[];for(let j=-10;j<=10;j++)pts.push(pt(j/10,t));
+     brush(ink,pts,4.3);brush(ochre,pts,2.5);brush(light,pts,.8)
+   }
+ }
+ function tablet(F,u,v,h,w,h2=11){
+   block(F,u,v,w+3,3,h, h+h2,ochre,ink,light);
+   block(F,u,v+2,w,2,h+1.5,h+h2-1,'#24453f',ink,ochre);
+   for(let j=-1;j<=1;j++)dot(...F(u+j*w*.263,v+3,h+h2*.51),1.72,light,1.55)
+ }
+ function guard(F,k){
+   const eye=k===1,body=eye?'#118888':'#cf3c2a',dark=eye?'#094c51':'#7d251f',mane=eye?'#a52d23':'#302125';
+   const x=k*84,v=50,S=(a,b,h)=>F(x+k*a,v+b,h);
+   // Stone bases and the curled bronze clouds beneath the two guardians.
+   block(F,x,v,57,36,4,9,'#a28e78','#7b674f','#f3d39d');
+   block(F,x,v,53,31,9,17,'#bca784','#958365','#f8da9f');
+   block(F,x,v+16,34,1,10,16,red,ink,ochre);
+   for(let i=-2;i<=2;i++)dot(...S(i*4,17,13),1.12,light);
+   for(let i=-4;i<=4;i++)dot(...S(5*i,0,19+Math.abs(i%2)*3),7,i%2?'#85724c':'#b08e53',.76);
+   // Screen-space joints stay readable as the diorama rotates.
+   const [X,Y]=S(0,0,20),B=(a,h)=>[X+k*a,Y-h],line=(col,p,w)=>brush(col,p.map(a=>B(...a)),w);
+   const orb=(a,b,r,col,h=1)=>dot(...B(a,b),r,col,h);
+   const gold='#eda944';
+   for(let s of [-1,1]){
+     line(dark,[[s*6,24],[s*12,10],[s*11,4]],10);
+     line(gold,[[s*16,3],[s*8,4]],6);
+     orb(s*10,11,5,gold,.67)
+   }
+   // Shaft, axe blade and spear.
+   line(ink,[[26,4],[12,70]],5);line(gold,[[26,4],[12,70]],2.6);
+   if(eye){brush(light,[B(13,64),B(9,68),B(9,81),B(16,69)],1,true);orb(14,62,3,'#d95125')}
+   else brush(gold,[B(13,68),B(24,72),B(29,59),B(26,53),B(14,61)],1,true);
+   brush(dark,[B(-10,41),B(10,41),B(18,17),B(0,10),B(-18,17)],1,true);
+   for(let j=-2;j<=2;j++)line(j%2?gold:body,[[j*4,28],[j*6,17+Math.abs(j)]],5);
+   line(gold,[[-15,17],[0,11],[15,17]],2.5);
+   orb(0,36,14,body,1.18);orb(0,28,12,gold,.28);
+   line(ochre,[[-12,44],[10,31]],3);orb(0,36,4,light);
+   line(dark,[[10,43],[21,36],[19,42]],10);orb(20,41,4.8,body);
+   for(let s of [-1,1])orb(s*11,44,5.3,gold,.86);
+   for(let n=-2;n<=2;n++)orb(n*4.12,57+(2-Math.abs(n))*2,6.5,mane,1.35);
+   orb(-1,56,10.6,body,1.12);
+   for(let n of [-1,1]){orb(-1+4*n,57,2.42,light);orb(-1.4+4*n,57,1.21,ink)}
+   orb(-1,51,5,ink,.57);line(bone,[[-4,52],[1,51],[3,52]],1.47);
+   orb(-1,65,8,gold,.36);orb(-1,68,3.5,gold);
+   const arm=eye?[[-11,42],[-23,54],[-12,65],[0,63]]:[[-11,42],[-24,45],[-19,57],[-13,59]];
+   line(dark,arm,9.5);line(body,arm,6.7);orb(eye?-10:-19,eye?65:54,4.4,ochre);orb(eye?0:-13,eye?63:59,4.6,body,.76)
+ }
+ function fiveGates(F){
+   const span=[-117,-75,-31,31,75,117],height=[37,46,58,46,37];
+   for(let j of [0,4,1,3,2]){
+     const w=span[j+1]-span[j],cx=span[j]+w/2,h=height[j];
+     for(let s of [-1,1]){
+       const x=cx+s*(w/2-1);
+       block(F,x,45,8,9,4,h+4,'#a43522','#72201f',ochre);
+       block(F,x,46,11,10,4,10,grey,'#654b36',bone)
+     }
+     block(F,cx,45,w+6,7,h-8,h+4,red,ink,ochre);
+     for(let y of [-8,0])brush(light,[F(cx-w/2,49,h+y),F(cx+w/2,49,h+y)],1.75);
+     for(let s of [-1,1])brush(ochre,[F(cx+s*(w*.5-4),49,h-15),F(cx+s*(w*.5-12),49,h-8)],2.8);
+     ridge(F,cx,44,h+4,w+7,14,j===2?jade:slate,8);
+     if(j===2)tablet(F,0,50,h-12,41,15)
+   }
+ }
+ function paleGate(F){
+   for(let s of [-1,1]){
+     block(F,s*55,43,54,10,4,35,'#e8d6b1','#b09370','#f5efd5');
+     block(F,s*55,45,55,11,29,35,'#9b4633','#9e6647','#f8ddaf');
+     for(let n=0;n<6;n++)dot(...F(s*(35+n*8),52,32),2.1,'#edc390');
+     block(F,s*33,45,20,22,4,61,'#f5e7ce','#bca68a','#fdf6df');
+     block(F,s*33,46,20,22,4,13,'#b2a38d','#8f7c68','#dbccb2')
+   }
+   block(F,0,45,93,21,49,64,'#eee1c8','#bda683','#fef2d2');
+   block(F,0,47,107,26,61,66,'#fff1cb','#b69a7e','#fff0c4');
+   ridge(F,0,45,67,109,24,slate,11);
+   block(F,33,57,9,3,19,44,ink,grey,ochre);
+   for(let j=0;j<3;j++)dot(...F(33,59,24+7*j),1.85,light,1.37)
+ }
  for(let i of [2,0,3,1]){
    const [x,y]=P[i],F=coords(x,y,i===1||i===2?-.34:.355),wide=i===2?284:i===3?203:243,d=i===3?123:153;
    glow(x,y-24,selected===i?178:135,selected===i?'#fca14d60':'#e2964935');
@@ -169,12 +258,22 @@ function moonCity(C,turn=0,selected=0,scale=1){
        for(let k of [-1,1])hall(F,k*83,2,44,85,4,26,verm,true);
        hall(F,0,28,139,49,6,49,verm);hall(F,0,28,82,34,53,16,jade);
      }else if(i===2){
-       hall(F,0,-42,199,52,4,63,verm);
-       for(let k of [-1,1])hall(F,k*93,1,58,74,4,44,verm);
-       hall(F,0,23,161,65,4,56,verm);hall(F,0,22,96,47,60,24,verm)
+       hall(F,0,-47,179,49,4,57,verm);
+       hall(F,0,-43,107,44,60,19,verm);
+       for(let s of [-1,1])hall(F,s*95,-9,50,49,4,25,verm);
+       fiveGates(F)
      }else{
-       for(let k of [-1,1]){hall(F,k*62,-3,51,75,4,40,jade);hall(F,k*62,-8,43,55,46,26,jade)}
-       hall(F,0,-13,112,64,5,71,jade);hall(F,0,14,114,49,4,46,jade);hall(F,0,-13,95,51,76,19,jade)
+       for(let s of [-1,1]){
+         block(F,72*s,-7,45,82,4,40,'#88332a','#60332a','#c88755');
+         ridge(F,72*s,-3,40,50,56,jade,9);
+         const opening=(x,y,r)=>Array.from({length:8},(_,j)=>F(x+r*cos(pi*(j+.5)/4),y,18+r*1.23*sin(pi*(j+.5)/4)));
+         brush(bone,opening(s*72,35,13),1,true);brush(ink,opening(s*72,36,10.8),1,true);
+         block(F,s*72,38,16,4,4,11,'#6a4b39','#453025','#a2673b');
+         dot(...F(s*72,37,34),2,light);
+       }
+       hall(F,0,-19,138,56,4,53,jade);hall(F,0,4,109,42,7,49,jade);
+       ridge(F,0,6,56,121,54,['#29857b','#279282','#1d7c6b','#1d635a'],26);
+       for(let j=-4;j<=4;j++){const a=F(j*10,33,38);dot(...a,3.7,light,1.18);glow(...a,7,'#ffee76a0')}
      }
    }else if(i===2){
      hall(F,0,-31,62,56,4,31,verm,true);
@@ -185,24 +284,16 @@ function moonCity(C,turn=0,selected=0,scale=1){
        for(let j of [-1,1])brush('#424036',[F(79*k+j*6,43,21),F(79*k+j*6,43,34)],2);
        block(F,79*k,43,18,10,34,37,'#5b5643','#292c2b','#a28559');
      }
-     block(F,0,22,51,7,4,25,'#d0b393','#916445','#df7b48');
+     block(F,0,22,56,7,4,30,'#efca99','#916445','#df7b48');
      for(let j of [-1,0,1]){
        const x=16*j;
-       block(F,x,26,10,1,4,16,'#632c23','#362427','#762d24');
-       dot(...F(x,26,16),5,'#632c23');
+       block(F,x,26,12,1,4,j?15:19,'#552b26','#362427','#762d24');
+       dot(...F(x,26,j?15:19),6,'#552b26');
      }
-     plant(...F(-131,39,4),32,false)
+     plant(...F(-131,39,4),38,false);ridge(F,0,19,31,66,19,slate,7)
    }else if(i===3){
-     hall(F,0,-29,127,65,4,49,verm);hall(F,0,9,129,43,4,40,verm,true);
-     for(let k of [-1,1]){
-       block(F,k*49,50,55,6,4,24,'#a59c85','#62554a','#efa759');
-       for(let j=0;j<6;j++)dot(...F(k*(30+7*j),54,19),2.35,'#763721');
-       block(F,k*18,50,9,8,4,36,'#cabda2','#746254','#ebd0a9');
-       brush('#af5431',[F(0,50,41),F(k*19,50,41),F(k*28,50,48)],4);
-     }
-     block(F,0,50,49,12,34,40,'#9c8c75','#6f6254','#e89f56');
-     block(F,18,55,5,1,12,28,'#382f25','#372a1e','#d2a97b');
-     for(let j=0;j<3;j++)dot(...F(18,56,15+5*j),1.4,'#f9c66f')
+     hall(F,0,-26,142,64,4,54,verm);
+     paleGate(F)
    }else if(i===1){
      hall(F,0,-40,157,71,5,71,verm);
      hall(F,0,16,171,57,6,48,verm);
@@ -216,14 +307,48 @@ function moonCity(C,turn=0,selected=0,scale=1){
      }
    }
    else{
-     hall(F,0,-39,162,79,4,68,i?verm:jade);
-     hall(F,0,16,174,63,4,48,i?verm:slate)
+     hall(F,19,-37,142,66,4,58,slate);
+     hall(F,19,11,138,56,4,50,slate);
+     for(let j of [-1,1]){
+       block(F,19+44*j,45,8,7,4,52,'#d2c0a8','#837868',bone);
+       dot(...F(19+j*21,46,38),5.6,'#ff4a26',1.16)
+     }
+     block(F,-80,6,17,111,4,36,'#b53826','#8b2e21','#d67543');
+     block(F,-80,6,21,116,34,39,'#6d7572','#3c4848','#68827b');
+     block(F,-82,59,71,10,4,39,'#c7472b','#852b23','#f5bc6b');
+     ridge(F,-82,59,40,72,12,slate,4);
+     for(let j=0;j<5;j++){
+       brush('#762d236b',[F(-116,64.6,7+j*6),F(-48,64.6,7+j*6)],.89);
+       for(let l=0;l<4;l++){
+         const u=-113+l*16+(j%2)*8;
+         brush('#762d236b',[F(u,64.6,7+j*6),F(u,64.6,13+j*6)],.8)
+       }
+     }
+     tablet(F,19,47,39,24)
    }
-   for(let k of [-1,1]){
-     plant(...F(k*(wide*.5-14),d*.35,5),i===2?15:21,k===(i%2?1:-1));
-     const [lx,ly]=F(k*wide*.31,d*.399,3);
-     brush('#8d482a',[[lx,ly],[lx,ly-22]],2);
-     dot(lx,ly-23,5,'#e44022',1.28);glow(lx,ly-23,15,'#ffbd44bf')
+   if(sea&&i===0){
+     guard(F,-1);guard(F,1)
+   }else for(let k of [-1,1]){
+     if(!sea&&i!==2&&!(i===0&&k<0))plant(...F(k*(wide*.5-14),d*.35,5),17,k===(i%2?1:-1));
+     if(sea&&i===1){
+       const x=84*k;
+       block(F,x,54,15,13,4,13,grey,'#785a42',bone);
+       brush('#6b2023',[F(x,54,13),F(x,54,110)],5.4);
+       brush('#ef4c26',[F(x,54,13),F(x,54,110)],3.1);
+       dot(...F(x,54,111),4,light);
+       const path=[F(x,54,105),F(x+k*16,54,100),F(x+k*30,54,102),F(x+k*26,54,80),F(x+k*12,54,77),F(x,54,81)];
+       brush('#e94b27',path,1,true);brush(light,[...path,path[0]],1.39);
+       dot(...F(x+14*k,55,90),5,light,1.28);
+     }else if(!sea&&i===1){
+       const x=k*82;
+       block(F,x,38,17,18,4,18,grey,'#635351',bone);
+       dot(...F(x,37,22),9,'#97857b',1.19);dot(...F(x,43,31),9,'#d6c3a0');
+       for(let a of [-1,1])dot(...F(x+a*4,47,33),2,ink);
+       dot(...F(x,47,27),4,red,.65);
+       block(F,k*24,52,6,6,11,46,'#756954','#514433',ochre);
+       const q=[];for(let n=0;n<18;n++)q.push(F(k*24+cos(.642*n)*5,54+sin(.642*n)*3,14+n*1.8));
+       brush('#cfb17d',q,3.9);dot(...q[15],4.7,'#f5c376')
+     }
    }
    if(i===selected){
      let q=[F(-wide/2,-d/2,0),F(wide/2,-d/2,0),F(wide/2,d/2,0),F(-wide/2,d/2,0)];

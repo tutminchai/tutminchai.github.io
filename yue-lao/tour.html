@@ -1,10 +1,16 @@
-<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>台南八大月老・3D 漫遊</title><meta name="theme-color" content="#113238"><link rel="stylesheet" href="silk.css?v=31b"><script defer src="guide.js?v=31b"></script><script defer src="three.js"></script><script defer src="encounter.js?v=31b"></script><script defer src="temple.js?v=31b"></script></head>
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>台南八大月老・3D 漫遊</title><meta name="theme-color" content="#113238"><link rel="stylesheet" href="silk.css?v=32c"><script defer src="guide.js?v=32c"></script><script defer src="three.js"></script><script defer src="encounter.js?v=32c"></script><script defer src="temple.js?v=32c"></script></head>
 <body class="tour">
 <main id="stage">
-<canvas id="screen" aria-label="自由漫遊，拖曳可調整視線"></canvas>
+<canvas id="screen" aria-label="自由漫遊，拖曳可調整視線"></canvas><canvas id="air32" aria-hidden="true"></canvas>
 <header><a id="home" class="glass" href="./"><svg viewBox="0 0 24 24"><path d="M10 5 3 12l7 7M3 12H22"/></svg>八廟總覽</a>
 <div id="camera" class="glass"><button id="first">第一人稱</button><button id="third" aria-pressed="true">第三人稱</button></div></header>
 <div class="dock"><span id="where">廟埕</span><button id="directory"><svg viewBox="0 0 24 24"><path d="M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1ZM12 5v16M6 8l3 1m6 0 3-1"/></svg>導覽</button></div>
+<div id="atmos32" class="glass">
+ <button id="mood32" title="切換廟埕時光"><svg viewBox="0 0 24 24"><g><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2"/></g><g><path d="M1 16h22M4 20h16M6 15a6 6 0 0 1 12 0M12 2v3M2 7l2 2m16 0 2-2"/></g><g><path d="M20.8 15.2A9.6 9.6 0 0 1 8.8 3.1a9.35 9.35 0 1 0 12 12Z"/><path d="M19 3v6m-3-3h6"/></g></svg><span id="moment32">白天</span></button>
+ <button id="snd32" aria-label="開啟環境音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path d="M16 9q3 3 0 6m3-10q6 7 0 14"/><path d="m16 9 6 6m0-6-6 6"/></svg></button>
+ <button id="prefs32" aria-label="漫遊設定" title="漫遊設定"><svg viewBox="0 0 24 24"><path d="M2 7h5m5 0h10M2 17h10m5 0h5"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button>
+</div>
+<section id="worship32" hidden><div id="caption32" class="glass"><b id="riteName32"></b><span id="hint32" aria-live="polite"></span></div><button id="endRite32" class="glass">返回漫遊</button><div id="riteStep32"><button id="act32"></button><button id="direct32">直接擲筊</button></div></section>
 <aside id="inset" class="glass" hidden><button id="expand" aria-label="放大對照照片"><img id="realSmall" alt=""><span id="pictureTitle"></span></button><button id="unpin" aria-label="關閉對照照片">×</button></aside>
 <div id="msg"  aria-live="polite" hidden></div>
 <div id="pad" aria-label="行走搖桿"><svg viewBox="0 0 100 100"><path d="M44 14 50 8 56 14M14 44 8 50 14 56M86 44 92 50 86 56M44 86 50 92 56 86"/></svg><i id="nub"></i></div>
