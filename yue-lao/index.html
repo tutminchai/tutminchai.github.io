@@ -1,29 +1,31 @@
 <!doctype html>
 <html lang="zh-Hant-TW"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>月下良緣｜台南四大月老 3D 漫遊</title>
+<title>月下良緣｜台南八大月老 3D 漫遊</title>
 <meta name="theme-color" content="#102e32">
-<meta name="description" content="跟著紅線走進祀典武廟、祀典大天后宮、大觀音亭和重慶寺，聽四位月老的故事，收集專屬府城印章。">
-<link rel="stylesheet" href="silk.css?v=28e"><link rel="stylesheet" href="map.css">
-<script defer src="guide.js?v=28e"></script><script defer src="city.js?v=28e"></script><script defer src="qr.js"></script><script defer src="sources.js?v=28e"></script><script defer src="map.js?v=28e"></script>
+<meta name="description" content="走進台南八間供奉月老的廟宇。從府城到安平、台江與北門，聽故事、看實景、掛祈願牌與集章。">
+<link rel="stylesheet" href="silk.css?v=29h"><link rel="stylesheet" href="map.css?v=29h">
+<script defer src="guide.js?v=29h"></script><script defer src="city.js?v=29h"></script><script defer src="qr.js?v=29h"></script><script defer src="sources.js?v=29h"></script><script defer src="encounter.js?v=29h"></script><script defer src="map.js?v=29h"></script>
 </head><body class="portal">
 <header id="top">
 <a class="title" href="./"><svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="26" stroke="#ffe4a8"/><path fill="#f6d99f" stroke="none" d="M30 9A20 20 0 1 0 49 28 17 17 0 0 1 30 9Z"/><g stroke="#f57750" stroke-width="3"><path d="M15 44C16 26 46 32 44 18S20 22 36 29 49 39 53 43M38 31C37 44 17 32 30 26 46 17 15 8 15 20S34 27 17 46"/></g></svg>
-<strong>月下良緣</strong><span>台南四大月老</span></a>
+<strong>月下良緣</strong><span>台南八大月老</span></a>
 <nav aria-label="導覽選單">
 <button id="find"><svg viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 6 0 12 6 18 0 26 5 21 12Z"/></svg>找月老</button>
-<button id="walk"><svg viewBox="0 0 24 24"><path d="m2 5 6-2 8 2 6-2v16l-6 2-8-2-6 2ZM8 3v16M16 5v16"/></svg>散步路線</button>
-<button id="book"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="4"/><path d="M8 17h8M4 5H2m2 5H2m2 5H2"/></svg>姻緣護照 <i id="count">0/4</i></button>
+<button id="ask"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 012 2v10a2 2 0 01-2 2H9l-5 4v-4a2 2 0 01-2-2V6a2 2 0 012-2Z"/><path d="M7 9h10M7 13h6"/></svg>AI 導覽</button>
+<button id="walk"><svg viewBox="0 0 24 24"><path d="m2 5 6-2 8 2 6-2v16l-6 2-8-2-6 2ZM8 3v16M16 5v16"/></svg>參訪路線</button>
+<button id="book"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="4"/><path d="M8 17h8M4 5H2m2 5H2m2 5H2"/></svg>姻緣護照 <i id="count">0/8</i></button>
 </nav>
 </header>
 <main id="main">
-<section id="atlas" aria-label="府城四廟立體示意圖">
+<section id="atlas" aria-label="台南八廟立體示意圖">
+<div id="areas" aria-label="切換導覽區域"><button id="oldtown">府城四廟</button><button id="coast">安平・台江・北門</button></div>
 <div id="diorama"><canvas aria-hidden="true" id="city" width="1350" height="1125"></canvas><div id="markers"></div><div class="star a"></div><div class="star b"></div><div class="star d"></div></div>
 <div id="maphint"><span>立體示意圖</span><i>・</i>點選廟宇，拖曳轉動</div>
 </section>
 <section id="choice">
 <div class="kicker"><i></i>TAINAN　·　3D WALK</div>
-<h1>府城四大月老</h1>
+<h1>台南八大月老</h1>
 <div id="entry">
 <div id="photo"><img id="cover" alt=""><div id="ribbon"></div><div id="seal"></div></div>
 <div id="copy"><div id="cardtitle"><h2 id="title"></h2><span id="selector"><button id="prev" aria-label="上一間廟">‹</button><button id="next" aria-label="下一間廟">›</button></span></div>
@@ -33,6 +35,6 @@
 <button id="go"><svg viewBox="0 0 24 24"><path d="M12 22S4 15 4 9a8 8 0 0 1 16 0c0 6-8 13-8 13Z"/><circle cx="12" cy="9" r="2.6"/></svg>實地前往</button></div></div></div>
 </section>
 </main>
-<footer><span>一條紅線，四段府城故事</span><div><button id="info">關於與照片來源</button><button id="qr">分享 QR Code</button></div></footer>
+<footer><span>一條紅線，八段台南故事</span><div><button id="wall">我的許願牆</button><button id="info">關於與照片來源</button><button id="qr">分享 QR Code</button></div></footer>
 <dialog id="panel" class="paper"><button id="close" aria-label="關閉">×</button><article id="article"></article></dialog>
 </body></html>

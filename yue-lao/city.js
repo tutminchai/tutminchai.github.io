@@ -1,9 +1,10 @@
 // Orthographic miniature of four places. The red route is symbolic, not a survey.
 function moonCity(C,turn=0,selected=0,scale=1){
  const c=C.getContext('2d');c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,900,750);
- let seed=104;const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ let seed=selected<4?104:705;const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
  const cos=Math.cos,sin=Math.sin,pi=Math.PI;
- const sites=[[260,292],[214,558],[635,193],[664,505]];
+ const sea=selected>=4;selected%=4;
+ const sites=sea?[[274,301],[217,548],[632,192],[651,490]]:[[260,292],[214,558],[635,193],[664,505]];
  const project=([x,y])=>[450+cos(turn)*(x-450)-sin(turn)*(y-375)*1.9,375+sin(turn)*(x-450)*.51+cos(turn)*(y-375)];
  const P=sites.map(project);
  function brush(col,p,w=1,closed=false){
@@ -53,6 +54,7 @@ function moonCity(C,turn=0,selected=0,scale=1){
    const w=34+rng()*10,d=33+rng()*12,h=11+rng()*23;
    c.globalAlpha=Math.min(.76,(y-92)/210)*Math.min(1,Math.min(x+45,951-x,820-y)/169);
    block(city,u,v,w,d,0,h,'#244449','#112d35','#31575b');
+   if(sea&&x>580&&y>360)continue;
    const top1=city(u-w*.54,v,h+12),top2=city(u+w*.54,v,h+12);
    brush('#35575a',[city(u-w*.55,v+d*.52,h),top1,top2,city(u+w*.55,v+d*.52,h)],1,true);
    brush('#567272',[top1,top2],1);
@@ -63,6 +65,19 @@ function moonCity(C,turn=0,selected=0,scale=1){
    let x=rng()*860+20,y=rng()*548+152;
    if(i%5===0)glow(x,y,13,'#ffd68555');
    dot(x,y,rng()*1.85,'#ffd6859c')
+ }
+ if(sea){
+  c.save();
+  for(let j=0;j<13;j++){
+   const rib=[];for(let k=0;k<=32;k++){const x=15+k*26,y=542+j*9-157*Math.sin(x/393)+25*Math.cos(x/136);rib.push(project([x,y]))}
+   brush(j===0?'#d6a56899':j%3?'#25656799':'#659b9788',rib,j?9.4:2.2)
+  }
+  for(let u of [117,425,492,825]){
+    const [x,y]=project([u,586-157*Math.sin(u/393)+25*Math.cos(u/136)]);
+    brush('#cf995e',[[x-17,y],[x+15,y],[x+9,y+7],[x-10,y+7]],1,true);
+    brush('#f5dcaa',[[x-13,y-2],[x+2,y-31],[x+2,y-3]],1,true);
+    brush('#cd6748',[[x+4,y-3],[x+4,y-21],[x+15,y-3]],1,true)
+  } c.restore()
  }
  // A curved ceremonial thread joins the four sites.
  function silk(q,w=4){
@@ -144,7 +159,24 @@ function moonCity(C,turn=0,selected=0,scale=1){
      for(let p=-.32;p<=.25;p+=.22)plant(...F(k*(wide/2-19),p*d,4),18+rng()*14,p>0&&k===1);
      block(F,k*wide*.42,0,6,d*.85,3,21,'#a03b28','#722a25','#f3be65')
    }
-   if(i===2){
+   if(sea){
+     if(i===0){
+       for(let k of [-1,1]){hall(F,k*79,-21,65,65,4,52,verm);hall(F,k*79,-21,56,56,59,24,verm)}
+       hall(F,0,-29,122,76,5,83,verm);hall(F,0,-23,97,61,86,29,verm);hall(F,0,19,154,46,4,51,verm);
+       for(let j=-1;j<=1;j++)block(F,0,54+j*4,78,5,4,10-j*2,'#c9ae83','#72513f','#f3ce9b')
+     }else if(i===1){
+       hall(F,0,-42,164,43,4,48,verm);
+       for(let k of [-1,1])hall(F,k*83,2,44,85,4,26,verm,true);
+       hall(F,0,28,139,49,6,49,verm);hall(F,0,28,82,34,53,16,jade);
+     }else if(i===2){
+       hall(F,0,-42,199,52,4,63,verm);
+       for(let k of [-1,1])hall(F,k*93,1,58,74,4,44,verm);
+       hall(F,0,23,161,65,4,56,verm);hall(F,0,22,96,47,60,24,verm)
+     }else{
+       for(let k of [-1,1]){hall(F,k*62,-3,51,75,4,40,jade);hall(F,k*62,-8,43,55,46,26,jade)}
+       hall(F,0,-13,112,64,5,71,jade);hall(F,0,14,114,49,4,46,jade);hall(F,0,-13,95,51,76,19,jade)
+     }
+   }else if(i===2){
      hall(F,0,-31,62,56,4,31,verm,true);
      for(const k of [1,-1]){
        hall(F,79*k,-11,106,82,4,k<0?48:62,k<0?verm:jade,true);
