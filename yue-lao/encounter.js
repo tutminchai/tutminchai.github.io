@@ -39,6 +39,7 @@ const matchGuide=(()=>{
   const named=temples.find(t=>q.includes(t.name)||(t.nickname!=='月老公'&&t.nickname!=='月老星君'&&q.includes(t.nickname))||t.short&&q.includes(t.short));
   const m=named||(clue[1]>=2&&temples[clue[0]])||(n[0].val>.053&&n[0].val>n[1].val*1.14?temples[n[0].i]:null);
   const t=m||current,has=re=>re.test(q);
+  if(has(/千[裡里]眼|順風耳|兩尊神將|神將廣場/)&&!has(/幾點|開放時間|地址|導航|交通/))return {t:temples[4],kind:'guardians',answer:'在土城正統鹿耳門聖母廟，從牌樓面向前殿，左邊紅面、右手貼近耳朵的是順風耳，右邊青面、舉起左手遮眉的是千里眼。兩尊銅像各高約十九公尺。從祂們中間走過橋，就能到前殿。'};
   let kind=k[0].val>.063?keys[k[0].i]:'';
   if(has(/鹿耳門/)&&(!has(/天后宮|聖母廟|土城|媽祖宮/)||has(/差在哪|有什麼不同|差別|一樣嗎/)))kind='pair';
   else if(has(/幾點|時間|開門|休息|公休|門票|關門/))kind='time';
@@ -91,14 +92,14 @@ function encounter(t,show,walk){
  const start=()=>showGames();
  function ask(prev='',reply=null){
   const c=reply?.t||t,kind=reply?.kind;
-  const action=kind==='pair'?go(temples[4],'看土城姻緣殿')+go(temples[5],'走訪鹿耳門天后宮'):kind==='trips'?'<a class="action" href="./?site='+c.id+'#routes">查看兩條路線 →</a>':kind==='stamps'?'<a class="action" href="./?site='+c.id+'#passport">打開姻緣護照 →</a>':kind==='where'||kind==='time'?'<p>'+outside(mapURL(address(c)),'Google 地圖')+'　'+outside(sight(c),'地點資料')+'</p>':kind?(walk&&c===t?'<button id="walkAsk" class="action">帶我找月老 →</button>':go(c,'進入'+c.name)):'';
-  show('AI 導覽員・小緣','<div class="host"><span aria-hidden="true">緣</span><div>'+(reply?'<small id="userAsk"></small>':'<small>目前選擇 '+c.name+'</small>')+'<div id="answer" aria-live="polite"></div></div></div>'+(reply?'<button id="sayAnswer" class="next">朗讀回答</button>'+action:'')+'<form id="askForm" class="askForm"><input maxlength="80" aria-label="導覽問題" id="question" required placeholder="問問小緣，例如哪間有王船？"><button class="action">送出</button></form><div class="chips">'+['這間有什麼特色？','兩間鹿耳門差在哪？','哪間有粉紅色姻緣殿？','怎麼集章？','月老在哪裡？'].map(q=>'<button type="button" data-say="'+q+'">'+q+'</button>').join('')+'</div><p class="note">用裝置內的文字分類與檢索模型，從八廟資料找答案。問題不會上傳或儲存。'+(reply?' '+outside(sight(c),'查閱地點資料'):'')+'</p>');
+  const action=kind==='guardians'?go(c,'到神將廣場'):kind==='pair'?go(temples[4],'看土城姻緣殿')+go(temples[5],'走訪鹿耳門天后宮'):kind==='trips'?'<a class="action" href="./?site='+c.id+'#routes">查看兩條路線 →</a>':kind==='stamps'?'<a class="action" href="./?site='+c.id+'#passport">打開姻緣護照 →</a>':kind==='where'||kind==='time'?'<p>'+outside(mapURL(address(c)),'Google 地圖')+'　'+outside(sight(c),'地點資料')+'</p>':kind?(walk&&c===t?'<button id="walkAsk" class="action">帶我找月老 →</button>':go(c,'進入'+c.name)):'';
+  show('AI 導覽員・小緣','<div class="host"><span aria-hidden="true">緣</span><div>'+(reply?'<small id="userAsk"></small>':'<small>目前選擇 '+c.name+'</small>')+'<div id="answer" aria-live="polite"></div></div></div>'+(reply?'<button id="sayAnswer" class="next">朗讀回答</button>'+action:'')+'<form id="askForm" class="askForm"><input maxlength="80" aria-label="導覽問題" id="question" required placeholder="問問小緣，例如哪間有王船？"><button class="action">送出</button></form><div class="chips">'+['這間有什麼特色？',...(c.id==='tucheng'?['千里眼和順風耳怎麼分？']:[]),'兩間鹿耳門差在哪？','哪間有粉紅色姻緣殿？','怎麼集章？','月老在哪裡？'].map(q=>'<button type="button" data-say="'+q+'">'+q+'</button>').join('')+'</div><p class="note">用裝置內的文字分類與檢索模型，從八廟資料找答案。問題不會上傳或儲存。'+(reply?' '+outside(sight(c),'查閱地點資料'):'')+'</p>');
   $('answer').textContent=reply?.answer||'想去看什麼？我可以帶你認識八座廟的月老、參訪路線和民俗故事。';
   if(reply){
    $('userAsk').textContent='你問「'+prev+'」';
    $('sayAnswer').onclick=()=>{const old=language;language=0;voice(c,reply.answer,$('sayAnswer'),$('answer'));language=old}
   }
-  if(walk&&c===t&&kind&&!['pair','where','time','trips','stamps'].includes(kind))$('walkAsk').onclick=walk;
+  if(walk&&c===t&&kind&&!['pair','where','time','trips','stamps','guardians'].includes(kind))$('walkAsk').onclick=walk;
   const send=q=>{if(q.trim())ask(q.trim(),matchGuide(q.trim(),c))};
   $('askForm').onsubmit=e=>{e.preventDefault();send($('question').value)};
   $('article').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>send(b.dataset.say))
