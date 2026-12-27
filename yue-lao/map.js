@@ -53,6 +53,7 @@ $('close').onclick=dismiss;panel.onclose=()=>{cleanup();if(location.hash)history
 panel.onclick=e=>{if(e.target===panel)dismiss()};
 function linkTo(t,label='開始漫遊'){return '<a class="action" href="tour.html?site='+t.id+'">'+label+' →</a>'}
 $('prev').onclick=()=>select(idx-1);$('next').onclick=()=>select(idx+1);
+$('companion33').onclick=()=>{location.href=$('enter').href+'&guide=1'};
 $('listen').onclick=()=>{
  const t=temples[idx];
  show(t.nickname,'<p>'+t.story+'</p>'+audioUI()+'<p class="note">中文、英文、日文由裝置朗讀。實際可用語音依瀏覽器而異。</p>'+linkTo(t,'前往'+t.name));

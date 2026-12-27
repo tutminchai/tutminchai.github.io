@@ -64,7 +64,7 @@ const matchGuide=(()=>{
    walk:t.name+'的參觀路線。'+t.visit,
    lore:extra||t.name+'。'+t.story,
    match:'推薦'+t.name+'。'+t.story,
-   wish:'走到月老前，打開月老故事，可收下紅線、寫祈願牌或抽本站創作的姻緣籤。想體驗擲筊，先按「模擬持香行禮」。',
+   wish:'走到月老前，打開月老故事，可收下紅線、寫祈願牌或抽本站創作的姻緣籤。想體驗擲筊，先按「第一人稱參拜・點香與擲筊」。',
    time:'開放時間、費用與臨時活動可能調整，可查看'+t.name+'的地點資訊與廟方最新公告。'
   };
   return {kind,t,answer:info[kind]||'我還找不到相符的導覽資料。可以問我廟宇特色、如何找月老、參訪路線或集章方式。'}
@@ -84,7 +84,7 @@ const verseDeck=[
  ['惜緣','榕下相逢閒話短','回家仍記那人情','想起曾經幫忙的朋友，找機會道一聲謝。好人緣也從平日累積。'],
  ['新路','紅牆轉角開新巷','步過長街又見天','不舒服的關係可以停下。想想你的界線，選擇一條讓自己安心的路。']
 ];
-function encounter(t,show,walk){
+function encounter(t,show,walk,context,after){
  const $=byId,go=(a,title)=>'<a class="action" href="./tour.html?site='+a.id+'">'+title+' →</a>';
  const key=(a,k)=>k+'.'+a.id;
  const wishOf=a=>readLocal(key(a,'wish')).slice(0,96);
@@ -92,15 +92,15 @@ function encounter(t,show,walk){
  const start=()=>showGames();
  function ask(prev='',reply=null){
   const c=reply?.t||t,kind=reply?.kind;
-  const action=kind==='guardians'?go(c,'到神將廣場'):kind==='pair'?go(temples[4],'看土城姻緣殿')+go(temples[5],'走訪鹿耳門天后宮'):kind==='trips'?'<a class="action" href="./?site='+c.id+'#routes">查看兩條路線 →</a>':kind==='stamps'?'<a class="action" href="./?site='+c.id+'#passport">打開姻緣護照 →</a>':kind==='where'||kind==='time'?'<p>'+outside(mapURL(address(c)),'Google 地圖')+'　'+outside(sight(c),'地點資料')+'</p>':kind?(walk&&c===t?'<button id="walkAsk" class="action">帶我找月老 →</button>':go(c,'進入'+c.name)):'';
+  const action=kind==='guardians'?go(c,'到神將廣場'):kind==='pair'?go(temples[4],'看土城姻緣殿')+go(temples[5],'走訪鹿耳門天后宮'):kind==='trips'?'<a class="action" href="./?site='+c.id+'#routes">查看兩條路線 →</a>':kind==='stamps'?'<a class="action" href="./?site='+c.id+'#passport">打開姻緣護照 →</a>':kind==='where'||kind==='time'?'<p>'+outside(mapURL(address(c)),'Google 地圖')+'　'+outside(sight(c),'地點資料')+'</p>':kind?(walk&&c===t?'<button id="walkAsk" class="action">'+(reply.localSpot?'帶我到'+reply.localSpot.name:'帶我找月老')+' →</button>':go(c,'進入'+c.name)):'';
   show('AI 導覽員・小緣','<div class="host"><span aria-hidden="true">緣</span><div>'+(reply?'<small id="userAsk"></small>':'<small>目前選擇 '+c.name+'</small>')+'<div id="answer" aria-live="polite"></div></div></div>'+(reply?'<button id="sayAnswer" class="next">朗讀回答</button>'+action:'')+'<form id="askForm" class="askForm"><input maxlength="80" aria-label="導覽問題" id="question" required placeholder="問問小緣，例如哪間有王船？"><button class="action">送出</button></form><div class="chips">'+['這間有什麼特色？',...(c.id==='tucheng'?['千里眼和順風耳怎麼分？']:[]),'兩間鹿耳門差在哪？','哪間有粉紅色姻緣殿？','怎麼集章？','月老在哪裡？'].map(q=>'<button type="button" data-say="'+q+'">'+q+'</button>').join('')+'</div><p class="note">用裝置內的文字分類與檢索模型，從八廟資料找答案。問題不會上傳或儲存。'+(reply?' '+outside(sight(c),'查閱地點資料'):'')+'</p>');
   $('answer').textContent=reply?.answer||'想去看什麼？我可以帶你認識八座廟的月老、參訪路線和民俗故事。';
   if(reply){
    $('userAsk').textContent='你問「'+prev+'」';
    $('sayAnswer').onclick=()=>{const old=language;language=0;voice(c,reply.answer,$('sayAnswer'),$('answer'));language=old}
   }
-  if(walk&&c===t&&kind&&!['pair','where','time','trips','stamps','guardians'].includes(kind))$('walkAsk').onclick=walk;
-  const send=q=>{if(q.trim())ask(q.trim(),matchGuide(q.trim(),c))};
+  if(walk&&c===t&&kind&&!['pair','where','time','trips','stamps','guardians'].includes(kind))$('walkAsk').onclick=()=>walk(reply.localSpot);
+  const send=q=>{if(q.trim())ask(q.trim(),context?.(q.trim(),c)||matchGuide(q.trim(),c))};
   $('askForm').onsubmit=e=>{e.preventDefault();send($('question').value)};
   $('article').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>send(b.dataset.say))
  }
@@ -108,18 +108,18 @@ function encounter(t,show,walk){
   const got=!!readLocal(key(t,'thread')),last=readLocal(key(t,'lot'));
   show(t.nickname+'・結緣','<div class="threadArt">'+heart+'<b>'+t.name+'</b></div><p>'+t.bless+'</p><div class="stoplist"><button id="getLine">'+(got?'已收藏・看看紅線':'向月老求紅線')+'<span>紅線 →</span></button><button id="newLot">抽一支姻緣籤<span>抽籤 →</span></button><button id="newWish">寫一張祈願牌<span>掛牌 →</span></button><button id="lookWall">我的許願牆<span>查看 →</span></button></div>'+(last?'<button id="oldLot" class="next">再看上次的籤詩</button>':'')+'<p class="note">本站設計的民俗體驗，籤詩為原創，供自我思考。紅線、祈願和籤詩只存在這個瀏覽器。</p>');
   $('getLine').onclick=()=>thread(t);$('newLot').onclick=()=>lot();$('newWish').onclick=()=>write(t);$('lookWall').onclick=wall;
-  if(last)$('oldLot').onclick=()=>lot(+last-1)
+  if(last)$('oldLot').onclick=()=>lot(+last-1);after?.('games')
  }
  function thread(a){
   const saved=!!readLocal(key(a,'thread'))||setLocal(key(a,'thread'),new Date().toISOString());
   show(saved?'收下這一縷紅線':'紅線預覽','<div class="threadArt woven">'+heart+'<b>'+a.name+' ・ '+a.nickname+'</b></div><p>'+a.bless+'</p><p class="note">'+(saved?'已在「我的許願牆」收藏這條數位紅線。':'瀏覽器未開放儲存，無法保留紅線。')+'</p><button id="hang" class="action">寫張祈願牌</button><button id="seeLine" class="next">查看我的許願牆</button>');
-  $('hang').onclick=()=>write(a);$('seeLine').onclick=wall
+  $('hang').onclick=()=>write(a);$('seeLine').onclick=wall;after?.('thread')
  }
  function lot(i){
   const fresh=!Number.isInteger(i)||!verseDeck[i];if(fresh)i=Math.floor(Math.random()*verseDeck.length);
   const l=verseDeck[i];const saved=!fresh||setLocal(key(t,'lot'),String(i+1));
   show('月下籤・'+l[0],'<div class="slip"><small>'+t.name+'　・　第 '+roman(i)+' 籤</small><b>'+l[1]+'<br>'+l[2]+'</b>'+divider+'</div><h3>解籤</h3><p>'+l[3]+'</p><div class="row"><button id="oneMore">再抽一次</button><button id="wishLot" class="action">寫下心願</button></div><button id="more" class="next">回到結緣</button><p class="note">本站原創籤詩，僅供文化體驗與反思。'+(saved?'這一站只保留最近一支籤。':'本次結果無法儲存。')+'</p>');
-  $('oneMore').onclick=()=>lot();$('wishLot').onclick=()=>write(t);$('more').onclick=start
+  $('oneMore').onclick=()=>lot();$('wishLot').onclick=()=>write(t);$('more').onclick=start;after?.('lot')
  }
  function write(a){
   const old=wishOf(a);
@@ -133,7 +133,7 @@ function encounter(t,show,walk){
   const seen=temples.filter(a=>wishOf(a)||readLocal(key(a,'thread'))),num=temples.filter(a=>readLocal(key(a,'thread'))).length;
   show('我的許願牆','<p>已收下 '+num+' 條紅線，掛上 '+seen.filter(a=>wishOf(a)).length+' 張祈願牌。</p><div class="votive">'+seen.map(a=>'<button data-wish="'+temples.indexOf(a)+'"><small>'+(readLocal(key(a,'thread'))?'● 紅線　':'')+a.name+'</small><strong></strong></button>').join('')+'</div>'+(seen.length?'':'<div class="threadArt">'+heart+'<b>願你與美好相遇</b></div>')+'<p class="note">點選祈願牌可以修改或取下。資料只存於此瀏覽器。</p><button id="addWish" class="action">在'+t.name+'寫下心願</button><button id="ceremony" class="next">求紅線與抽姻緣籤</button>');
   $('article').querySelectorAll('[data-wish]').forEach(b=>{const a=temples[+b.dataset.wish];b.querySelector('strong').textContent=wishOf(a)||'寫下心願 ＋';b.onclick=()=>write(a)});
-  $('addWish').onclick=()=>write(t);$('ceremony').onclick=start
+  $('addWish').onclick=()=>write(t);$('ceremony').onclick=start;after?.('wall')
  }
- return {ask,wall,start}
+ return {ask,wall,start,lot,write,thread}
 }

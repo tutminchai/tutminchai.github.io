@@ -971,6 +971,17 @@ function makeShrine(T,index,extra=null) {
     });fabric(head,geo,color);
     if(moon){
       bulb(head,0x215632,0,.158,.224,.066,.03,.022);
+      loop(head,gold,0,.158,.238,.069,.006,.438,26);
+      bulb(head,0xb6c498,-.023,.169,.243,.011,.005,.004);
+      for(let i=-10;i<=10;i++){
+        let d=.129*i,u=sin(d),v=cos(d);
+        bulb(head,bright,u*.242,.135,v*.218,.012,.013,.013,0,7);
+        bulb(head,i%3?gold:cinn,u*.159,.491,v*.16,.014,.019,.016,0,7);
+      }
+      for(let side of [-1,1]){
+        const left=side*.115;
+        arc(head,gold,[[.0,.202,.221],[left,.246,.202],[side*.133,.361,.175],[side*.086,.453,.184],[0,.475,.195]],.006,17,4);
+      }
       for(let s of [-1,1]){
         arc(head,0xca3424,[[s*.218,.184,.084],[s*.215,-.125,.126],[s*.236,-.311,.271],[s*.242,-.554,.391]],.024,8,5);
         arc(head,gold,[[s*.184,.488,.059],[s*.219,.377,.181],[s*.25,.153,.105]],.008,7,4);
@@ -1139,6 +1150,15 @@ function makeShrine(T,index,extra=null) {
     if(kind==='guan'){
       imperialWhiskers(h,small);
     }else if(merry){
+      if(site.id==='lingji'){
+        for(let j=-12;j<=12;j++){
+          const s=j/12,x=.124*s,t=Math.abs(s);
+          arc(h,[0xe4d5ad,0xd6c49f,0xf4e2b9,0xc6ae8a][(j+12)%4],
+          [[x,-.139,.174-.048*t],[x*1.12,-.249,.443-.038*t],
+           [x*1.21,-.402,.623-.022*t],[x*1.32+.019,-.538,.664-.029*t],
+           [x*.72+.035,-.698+.164*t+.031*sin(j*2.322),.694-.011*t]],.0116,11,5)
+        }
+      }
       spun(h,0xe4d7b6,0,0,0,[[-.271,.03,.026,.167],[-.235,.09,.06,.153],[-.185,.139,.079,.122],[-.149,.089,.044,.151]],1,12);
     }else if(!bare){
       const length=guan?.785:kind==='zhou'?.448:.54;
@@ -1738,6 +1758,12 @@ function makeShrine(T,index,extra=null) {
       for(let side of [-1,1]){
         arc(g,0x962318,[[side*.11,1.17,.169],[side*.188,1.04,.341],[side*.162,.69,.486],[side*.134,.159,.451]],.02,10,5)
       }
+      for(let side of [-1,1]){
+        for(let j=0;j<17;j++){
+           const t=j/16;
+           bulb(g,j%4?gild:jade,side*(.187-.052*t),1.015-.814*t,.359+.12*sin(t*2.51)+.031*t,.014,.016,.015,0,6)
+        }
+      }
       const wood=0x42241a;
       arc(g,wood,[[-.574,.016,.369],[-.548,.421,.368],[-.516,.78,.371],[-.428,1.32,.36],[-.373,1.557,.298],[-.325,1.624,.283],[-.287,1.591,.277],[-.323,1.541,.285]],.035,24,8);
       bulb(g,wood,-.323,1.541,.285,.052);
@@ -1901,6 +1927,15 @@ function makeShrine(T,index,extra=null) {
     const g=place(root,x,1.01,z);
     spun(g,blue,0,0,0,[[0,.101],[.028,.11],[.067,.079],[.19,.141],[.258,.13],[.337,.073],[.409,.066],[.445,.088],[.457,.029]],1,12);
     for(const h of [.044,.335,.433])cyl(g,bright,0,h,0,.088,.091,.016);
+    if(index===4||index===1){
+      for(let j=0;j<12;j++){
+        const r=place(g);r.rotation.y=tau*j/12;
+        const petal=bulb(r,j%2?0x207b70:0x266467,0,.192,.13,.032,.086,.017,0,7);
+        petal.rotation.x=.115;
+        arc(r,0xcc963e,[[-.034,.171,.139],[0,.247,.137],[.034,.171,.139]],.0044,7,4);
+        bulb(r,bright,0,.181,.148,.009,.014,.006,0,5)
+      }
+    }
     if(index===1||index===4){
       for(let i=0;i<11;i++){
         const a=i*2.4,x=.254*sin(a),z=.154*cos(a),y=.872+.168*cos(3*a);
@@ -1941,7 +1976,21 @@ function makeShrine(T,index,extra=null) {
   function lamp(x,z){
     const g=place(root,x,1.017,z);
     box(g,bronze,0,.089,0,.241,.173,.24);
-    const m=new T.MeshBasicMaterial({color:index===4?0xdf4d2b:0xffdf97});
+    const m=shape('silkLamp33',()=>{
+      const map=canvasTex(384,512,(a,W,H)=>{
+       const grad=a.createLinearGradient(0,0,0,H);
+       const palette=index===4?['#8b2516','#e74c25','#ff8a3d','#e44b24','#8a2714']:['#b45622','#ffbd4e','#ffe9a4','#ffbd4e','#b75c23'];
+       palette.forEach((col,i)=>grad.addColorStop(i*.25,col));
+       a.fillStyle=grad;a.fillRect(0,0,W,H);
+       for(let i=0;i<6;i++){
+        let ribbon=a.createLinearGradient(i*64,0,(i+1)*64,0);
+        ribbon.addColorStop(0,'#59150693');ribbon.addColorStop(.46,'#fff7c234');ribbon.addColorStop(1,'#4316078e');
+        a.fillStyle=ribbon;a.fillRect(i*64,0,64,H)
+       }
+       a.fillStyle='#6f2b1b37';for(let y=0;y<512;y+=6)a.fillRect(0,y,W,1.2);
+       for(let y of [15,22,490,497]){a.fillStyle='#7c3016';a.fillRect(0,y,W,2)}
+      });return new T.MeshBasicMaterial({map})
+    });
     const body=new T.Mesh(shape('shrineLight',()=>new T.CylinderGeometry(.128,.128,1.10,6)),m);
     body.position.y=.837;g.add(body);
     for(let y of [.199,.26,1.405,1.46])cyl(g,y===.26||y===1.46?gild:dark,0,y,0,.156,.156,.053,6);
@@ -2263,26 +2312,80 @@ function makeShrine(T,index,extra=null) {
 }
 
 // Tiled pigment and fine granular wear on untextured timber, stone and cast metal.
+// One seamless packed atlas shared across the building. Directional timber pores, veining
+// in the dressed stone and hammered highlights are sampled in world units.
+let grain33;
+function grainTexture33(T){
+ const w=256,src=new Uint8Array(w*w),atlas=grain33=new Uint8Array(w*w*4);
+ let seed=591103;
+ for(let i=0;i<src.length;i++)src[i]=(seed=(Math.imul(seed,1664525)+1013904223)>>>0)>>>24;
+ const field=(x,y,k,l=k)=>{
+   let mask=(1<<k)-1,lim=(1<<l)-1,s=x*(1<<k),t=y*(1<<l);
+   let u=s-Math.floor(s),v=t-Math.floor(t),a=Math.floor(s)&mask,b=Math.floor(t)&lim,c=(a+1)&mask,d=(b+1)&lim;
+   u=u*u*(3-2*u);v=v*v*(3-2*v);
+   return ((src[(b<<8)+a]*(1-u)+src[(b<<8)+c]*u)*(1-v)+(src[(d<<8)+a]*(1-u)+src[(d<<8)+c]*u)*v)/255-.5
+ };
+ for(let y=0,at=0;y<w;y++)for(let x=0;x<w;x++,at+=4){
+    let u=x/w,v=y/w,h=field(u,v,2,3),b=field(u,v,4),n=field(u,v,6),f=src[at>>2]/255-.5;
+    const grain=u+.054*h+.013*field(u,v,4,2)+.004*field(u,v,5,3);
+    const ring=Math.cos(TAU*grain*35);
+    let pores=field(grain,v,7,3);
+    const vein=Math.abs(h+b*.19+n*.08);
+    atlas[at]=clamp(134+63*pores+70*field(grain,v,5,2)+43*f-52*ring**8+22*h,0,255);
+    atlas[at+1]=clamp(134+49*h+37*b+51*n+66*f-33*Math.max(0,1-19*vein)-(f<-.454?42:0),0,255);
+    atlas[at+2]=clamp(126+96*n+94*f+71*field(u,v,7),0,255);
+    atlas[at+3]=255
+ }
+ const map=new T.DataTexture(atlas,w,w,T.RGBAFormat);
+ map.wrapS=map.wrapT=T.RepeatWrapping;map.generateMipmaps=true;map.magFilter=T.LinearFilter;
+ map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true;
+ return map;
+}
+// Take the ridged curves on the raised panels from the existing relief artwork. The
+// height rolls to zero on every frame, including joins between repeating beam spans.
+function relief33(mat,repeats,isDragon){
+ let map=mat.map,field=map.userData.relief33;
+ if(!field){
+   let c=document.createElement('canvas');c.width=160;c.height=isDragon?160:36;
+   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(map.image,0,0,c.width,c.height);
+   const data=ctx.getImageData(0,0,c.width,c.height).data;
+   field=map.userData.relief33={data,h:c.height};c.width=c.height=1
+ }
+ const n=isDragon?52:Math.min(80,Math.round(repeats*16)),m=isDragon?70:6;
+ const g=new T.PlaneGeometry(1,1,n,m),a=g.attributes;
+ for(let k=0;k<a.position.count;k++){
+    let u=a.uv.getX(k),v=a.uv.getY(k),q=u*repeats,r=q-Math.floor(q);
+    let index=((159*r+.5|0)+160*((field.h-1)*(1-v)+.5|0))*4;
+    const val=(.49*field.data[index]+.4*field.data[index+1]+.11*field.data[index+2])/255;
+    const rim=Math.min(1,Math.min(r,1-r,v,1-v)*24);
+    a.position.setZ(k,(isDragon?.096:.027)*rim*Math.max(0,val-.114))
+ }
+ g.computeVertexNormals();return g
+}
+// Profiled lotus moulding. A folded central vein and the bevel of each lobe
+// are cut into one indexed shell, so static batching costs no additional draw calls.
+function collar33(T,bulbous,style){
+ const n=style===2?14:12,m=6,span=n*m,xyz=[],indices=[],colors=[];
+ const profile=bulbous?[[.095,1.34],[.124,1.466],[.19,1.633],[.258,1.606],[.312,1.425],[.336,1.331]]:
+ (style===2?[[.06,1.405],[.083,1.435],[.141,1.464],[.223,1.464],[.269,1.428],[.285,1.41]]:
+ [[.036,1.62],[.073,1.654],[.137,1.68],[.203,1.628],[.241,1.568],[.265,1.532]]);
+ for(let j=0;j<profile.length;j++)for(let i=0;i<span;i++){
+   const [y,r]=profile[j],phi=i*TAU/span;
+   const t=j/5,val=Math.abs(i%m-3)/3,arch=Math.sin(PI*t);
+   const bevel=(val===0?.084:val<.61?.111:val<.95?.066:.0)*arch;
+   const level=(1-val)*.052*t*t;
+   const shade=(val===1?.59:val===0?.795:.965)+.16*arch;
+   const width=r+bevel-(bulbous?.6:0)*level;
+   xyz.push(Math.sin(phi)*width,y-level,Math.cos(phi)*width);
+   colors.push(shade,shade,shade);
+   if(j){let a=i+(j-1)*span,b=(i+1)%span+(j-1)*span;indices.push(a,b,a+span,b,b+span,a+span)}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();return g;
+}
 let pigment;
 function ageSurfaces(T,mesh){
- if(!pigment){
-   pigment=canvasTex(512,512,(c,W,H)=>{
-     let seed=851;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-     c.fillStyle='#faf7f0';c.fillRect(0,0,W,H);
-     for(let l=0;l<5;l++){
-       const r=2**l*1.8;
-       for(let i=0;i<14000/(1<<l);i++){
-         let x=random()*W,y=random()*H;
-         c.fillStyle=random()>.42?'rgba(50,35,21,0.035)':'rgba(255,255,255,.11)';
-         c.fillRect(x,y,r*.25,random()*r*2.8)
-       }
-     }
-     for(let j=0;j<43000;j++){
-       c.fillStyle=j%2?'#fbe9cb61':'#21141338';
-       c.fillRect(random()*W,random()*H,.48+random()*1.43,.62+random()*2.49)
-     }
-   });pigment.wrapS=pigment.wrapT=T.RepeatWrapping;
- }
+ if(!pigment)pigment=grainTexture33(T);
  const a=mesh.geometry.attributes,p=a.position.array,uv=new Float32Array(a.position.count*2);
  for(let i=0,j=0;i<p.length;i+=3,j+=2){
    uv[j]=(p[i]+.71*p[i+2])*.675;
@@ -2352,8 +2455,9 @@ function templeWorld(T,scene,assets){
  function curve(g,c,points,r,k=12){return mesh(g,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),k,r,6),c,0,0,0)}
  function ring(g,c,x,y,z,r,d,vertical=false){let obj=mesh(g,shape('r'+d/r,()=>new T.TorusGeometry(1,d/r,5,24)),c,x,y,z,r,r,r);if(!vertical)obj.rotation.x=PI/2;return obj}
  function panel(g,c,x,y,z,w,h,rot=0,rx=0,u=1,v=1){
- const geo=new T.PlaneGeometry(w,h),uv=geo.attributes.uv;
- for(let i=0;i<4;i++)uv.setXY(i,uv.getX(i)*u,uv.getY(i)*v);
+ const relief=c===tex.dragon||c===tex.frieze&&v===1&&u>=1;
+ const geo=relief?relief33(c,u,c===tex.dragon).scale(w,h,1):new T.PlaneGeometry(w,h),uv=geo.attributes.uv;
+ for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*u,uv.getY(i)*v);
  let m=mesh(g,geo,c,x,y,z);m.rotation.order='YXZ';m.rotation.set(rx,rot,0);return m
  }
  function ground(g,c,x,y,z,w,d,unit=4){let m=panel(g,c,x,y,z,w,d,0,-PI/2,w/unit,d/unit);if(m.material.map)m.material.side=T.DoubleSide;return m}
@@ -2363,11 +2467,23 @@ function templeWorld(T,scene,assets){
  }
  function nameplate(g,name,x,y,z,w,h,bg='#301f1b'){
  box(g,dark,x,y,z,w+.18,h+.18,.145);box(g,gold,x,y,z+.075,w+.085,h+.082,.03);
- inscription(g,name.split('').reverse().join(''),x,y,z+.096,w,h,bg)
+ inscription(g,name.split('').reverse().join(''),x,y,z+.096,w,h,bg);
+ if(h>.25&&w>.6)for(let dir of [-1,1]){
+   box(g,0x813f22,x+dir*(w*.5+.036),y,z+.098,.021,h+.065,.019);
+   box(g,0x813f22,x,y+dir*(h*.5+.036),z+.098,w+.081,.021,.019);
+   box(g,0xe7b65a,x+dir*(w*.5+.012),y,z+.102,.014,h+.039,.014);
+   box(g,0xe7b65a,x,y+dir*(h*.5+.012),z+.102,w+.032,.014,.014);
+   for(let t of [-1,1]){
+     let k=group(g,x+dir*(w*.5+.032),y+t*(h*.5+.032),z+.1);
+     box(k,0xc4873d,0,0,0,.077,.077,.019).rotation.z=PI*.25;
+     ball(k,0xf9cb76,0,0,.009,.022,.022,.016,7)
+   }
+ }
  }
  function shadow(g,x,y,z,w,d){ground(g,assets.shade,x,y,z,w,d,1).geometry.setAttribute('uv',new T.PlaneGeometry().attributes.uv)}
  function column(g,x,z,h,r=.2,c=red){
  cyl(g,stone,x,.135,z,r*1.62,.27,r*1.5,12);
+ mesh(g,shape('col33',()=>collar33(T,false,1)),0xab9b84,x,0,z,r,1,r);
  cyl(g,0xc3b392,x,.36,z,r*1.32,.19,r*1.42);
  cyl(g,c,x,h*.5+.17,z,r,h-.34,r*.97,20);
  for(const y of [.5,h-.69,h-.57])cyl(g,gold,x,y,z,r*1.08,.052);
@@ -2379,7 +2495,17 @@ function templeWorld(T,scene,assets){
  function lantern(g,x,y,z,r=.32,yellow=false){
  const a=group(g,x,y,z);a.scale.setScalar(r);a.userData.fx32=[0,1];a.userData.hang32=true;
  cyl(a,dark,0,1.58,0,.042,1.77);
- ball(a,yellow?amber:vermilion,0,0,0,1,1.15,1,14);
+ const paper=shape('pleat33',()=>{
+    const body=new T.SphereGeometry(1,40,12),p=body.attributes.position,colors=[];
+    for(let i=0;i<p.count;i++){
+       const u=i%41,v=Math.abs(p.getY(i)),fold=u%2===0?.979:1;
+       const k=(1.04-.593*v*v)*(fold<1?.755:1);
+       p.setXYZ(i,p.getX(i)*fold,p.getY(i),p.getZ(i)*fold);
+       colors.push(k,k*(1.13-.49*v),k*(1.08-.44*v))
+    }
+    body.setAttribute('color',new T.Float32BufferAttribute(colors,3));return body
+ });
+ mesh(a,paper,yellow?amber:vermilion,0,0,0,1,1.15,1);
  for(let i=-3;i<=3;i++){let h=i*.26;ring(a,yellow?0xde6c16:0xd93512,0,h,0,Math.sqrt(1-h*h/1.34)*.99,.025)}
  for(const side of [-1,1])cyl(a,gold,0,side*1.065,0,.51,.18);
  cyl(a,scarlet,0,-1.62,0,.13,.94,.058);ball(a,gold,0,-1.34,0,.16);
@@ -2462,7 +2588,22 @@ function templeWorld(T,scene,assets){
  const points=[[0,.02],[.49,.02],[.5,.09],[.43,.16],[.37,.17],[.33,.34],[.254,.42],[.35,.49],[.49,.54],[.594,.68],[.63,.81],[.59,.91],[.54,.94],[.55,1.02],[.63,1.06],[.63,1.1],[.53,1.1],[.493,.99],[0,.99]];
  mesh(a,new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),32),c,0,0,0);
  for(const [r,y] of [[.49,.08],[.35,.32],[.48,.52],[.606,.896],[.599,1.04],[.633,1.1]])ring(a,ed,0,y,0,r,.022);
- cyl(a,0xb9a486,0,1.044,0,.523,.035);
+ cyl(a,0x8b806e,0,1.044,0,.523,.035);
+ {
+   const ash=shape('censerAsh33',()=>{
+     let geo,pos=[],id=[],colors=[],steps=37;
+     for(let i=0;i<=11;i++)for(let j=0;j<steps;j++){
+        let theta=TAU*j/steps,v=i/11,seed=.5+.5*Math.sin(j*73.65+i*26.71);
+        let ht=(.037*(1-v)+.012*seed)*Math.min(i,1)+.037*(i===0);
+        pos.push(.517*v*Math.sin(theta),ht,.517*v*Math.cos(theta));
+        const l=.605+.372*seed;colors.push(l,l,l);
+        if(i){let a=(i-1)*steps+j,b=(i-1)*steps+(j+1)%steps;id.push(a,a+steps,b,b,a+steps,b+steps)}
+     }
+     geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+     geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(id);geo.computeVertexNormals();return geo
+   });
+   mesh(a,ash,0xc6b79d,0,1.061,0);
+ }
  for(let j=0;j<14;j++){
  const v=j*TAU/14,sub=group(a,0,0,0,v);let m=box(sub,ed,0,.726,.607,.134,.134,.04);m.rotation.z=PI/4;
  ball(sub,c,0,.727,.631,.048,.048,.029,6)
@@ -2538,6 +2679,9 @@ function templeWorld(T,scene,assets){
  }
  for(let i=0;i<6;i++){
  const x=(rnd()-.5)*.6,z=(rnd()-.5)*.41,h=.24+rnd()*.23;
+ const y=1.057;
+ cyl(a,0x90542f,x,y+.608*h,z,.0091,h*.636,.0092,6);
+ cyl(a,0x53423c,x,y+.962*h,z,.009,h*.092,.008,6);
  cyl(a,0x932818,x,1.057+h/2,z,.008,h);ball(a,amber,x,1.057+h,z,.014);
  }
  group(a,0,1.418,0).userData.fx32=[1,.974];shadow(a,0,.015,0,2.1,2.1);burnerTips.push(floorHeight(s.x,s.z)+scale*1.075);
@@ -2589,6 +2733,7 @@ function templeWorld(T,scene,assets){
    cyl(a,basalt,0,.064,0,r*1.52,.125,r*1.6,16);
    ball(a,0x998776,0,.216,0,r*1.62,.185,r*1.62,14);
    cyl(a,0xb3a18b,0,.357,0,r*1.22,.07,r*1.32,16);
+   mesh(a,shape('post33',()=>collar33(T,true,0)),0x9e907e,0,0,0,r,1,r);
    const graniteShaft=cyl(a,granite?0x998f82:mulberry,0,h*.5+.18,0,r,h-.36,r*.96,20);
    if(granite)graniteShaft.material=graniteFinish;
    if(granite)cyl(a,0x8a271f,0,h*.871,0,r*.99,h*.26,r*.97,20);
@@ -2906,7 +3051,12 @@ if(site.id==='mazu'){
     ball(face,rock,0,-.149,.132,.106,.052,.141);
     for(let k of both){
        ball(face,shine,k*.113,.048,.111,.054,.051,.049,8);
-       ball(face,0x645d54,k*.118,.05,.151,.023,.022,.017,7);
+       ball(face,0x594f47,k*.118,.05,.151,.023,.022,.017,9);
+       ball(face,shine,k*.109,.059,.166,.008,.009,.006,6);
+       ball(face,0x594f47,k*.059,-.023,.266,.024,.016,.017,8);
+       curve(face,shine,[[k*.036,.052,.188],[k*.069,.096,.141],[k*.137,.103,.101],[k*.17,.128,.058]],.013,9);
+       curve(face,rock,[[k*.041,-.019,.23],[k*.12,.008,.26],[k*.216,.099,.219],[k*.26,.088,.16],[k*.221,.044,.128]],.011,11);
+       for(let j=0;j<3;j++)curve(face,shine,[[k*(.019+j*.031),-.166,.187],[k*(.091+j*.053),-.242,.186],[k*(.165+j*.05),-.256,.124],[k*(.2+j*.017),-.218,.093]],.009,8);
        pipe(face,shine,[k*.073,-.077,.249],[k*.075,-.141,.25],.018,.004,5);
        curve(face,shine,[[k*.063,.116,-.03],[k*.112,.229,-.082],[k*.142,.291,-.17]],.027,7);
        curve(face,rock,[[k*.031,-.146,.163],[k*.143,-.242,.228],[k*.225,-.174,.086],[k*.197,-.058,.043]],.021,10);
@@ -2924,14 +3074,16 @@ if(site.id==='mazu'){
     if(ok(relief)){
       // Wrap the photographed dragon around the shaft, deepening its sculpted
       // silhouette by the relief in each band. Keep the dragon's head high.
-      surf(p,relief,32,84,(u,v)=>{
+      surf(p,relief,ent?46:36,ent?116:89,(u,v)=>{
         const a=(u-.5)*TAU;
         const cx=ent?414+8*v:lowHall?841+15*v:s<0?248-38*v:751+37*v;
         const py=ent?29+669*v:lowHall?39+441*v:256+201*v;
         const px=cx+(ent?45:lowHall?27:15)*Math.sin(a)*(ent&&s>0?-1:1);
         const reliefY=photoLum('ma'+relief,px,py);
         const d=a-(v*8-.67)*s;
-        const rad=r+.018+(.105-.021*mode)*reliefY+.054*Math.exp(-9*(1-Math.cos(d)))+.014*Math.sin(a*7+v*41);
+        const crest=Math.exp(-9*(1-Math.cos(d)));
+        const high=Math.max(-.24,Math.min(.24,reliefY-.5*(photoLum('ma'+relief,px-2,py-3)+photoLum('ma'+relief,px+2,py+3))));
+        const rad=r+.018+(.113-.021*mode)*reliefY+.059*crest+.009*Math.sin(a*7+v*41)+.067*high;
         return [rad*Math.sin(a),4.151-3.761*v,rad*Math.cos(a),px,py]
       },ent?.726:lowHall?1.17:1.22);
       const stem=group(p,0,.178,0);
@@ -6588,6 +6740,7 @@ if(site.id==='tucheng'){
  }
  function pillar(x,z,h,r=.296){
    let p=group(g,x,0,z);
+   mesh(p,shape('pillar33',()=>collar33(T,false,2)),0x817c75,0,0,0,r,1,r);
    cyl(p,0x686465,0,.147,0,r*1.367,.295,r*1.42,16);cyl(p,0xb4b09f,0,.33,0,r*1.25,.101,r*1.18,18);
    cyl(p,crimson,0,h*.5+.168,0,r,h-.34,r*.974,24);
    for(let y of [h-.322,h-.52,.416])cyl(p,gold,0,y,0,r*1.04,.048);
@@ -7670,7 +7823,7 @@ if(site.id==='luermen'){
  }
  function shaft(x,z,h,y=0){
    const p=group(g,x,y,z);post(g,x,z,h,.35,y,true);barrier(x,z,1.2,1.2,y+h);
-   field(p,85,32,70,(u,v)=>{
+   field(p,85,36,76,(u,v)=>{
      const a=(u-.5)*TAU,X=179-14*v+22*sx(a),Y=530+165*v;
      const b=photoLum('l85',X,Y),r=.355+.173*b+.078*Math.max(0,cx(a+v*9))**4;
      return [sx(a)*r,h-1.03-v*(h-1.52),cx(a)*r,X,Y]
@@ -9349,9 +9502,10 @@ if(site.id==='lingji'){
  for(let z of [-.315,-11.72])for(let s of both){
    const x=s*(z>-1?1.987:2.186),r=.329;
    post(g,x,z,4.55,r,0,true);
-   relicGrid(g,li,43,62,(u,v)=>{
+   relicGrid(g,li,51,86,(u,v)=>{
      const a=(u-.5)*TAU,px=(s>0?853:167)+Math.sin(a)*55,py=188+420*v,lum=carvedTone(li,px,py);
-     const rad=r+.025+.086*lum+.01*Math.sin(v*40);
+     const lip=lum-.5*(carvedTone(li,px-3,py)+carvedTone(li,px+3,py));
+     const rad=r+.022+.093*lum+.01*Math.sin(v*40)+.056*clamp(lip,-.237,.216);
      return [x+Math.sin(a)*rad,4.027-3.62*v,z+Math.cos(a)*rad,px,py,.78+.22*Math.cos(a)]
    },1.14);
    cyl(g,gray,x,4.169,z,.535,.299,.594,8);
@@ -9483,7 +9637,13 @@ if(site.id==='lingji'){
  for(let j=-1;j<=1;j++)relief(g,li,1.469*j,.33,-9.976,1.452,.473,56,724,327,749);
  function offerings(x,y,z){
    cyl(g,0xf2e5c2,x,y,z,.242,.06,.281,22);
-   for(let j=0;j<6;j++)ball(g,0xd43622,x+Math.sin(j*1.26)*.147,y+.09+(j===5?.114:0),z+Math.cos(j*1.26)*.147,.092,.081,.091,12)
+   ring(g,0xc67b36,x,y+.03,z,.278,.008);
+   for(let j=0;j<6;j++){
+     const d=j===5?0:.147,u=x+Math.sin(j*1.26)*d,v=z+Math.cos(j*1.26)*d,h=y+.108+(j===5?.117:0);
+     ball(g,[0xd5451d,0xbc3321,0xea5934][j%3],u,h,v,.092,.081,.091,14);
+     pipe(g,0x462d1d,[u,h+.071,v],[u+.008,h+.105,v],.009,.006,5);
+     ball(g,j%2?0x5e8533:0x658432,u+.026,h+.088,v,.033,.006,.016,7).rotation.z=.34;
+   }
  }
  box(g,0x4f2924,0,.531,-11.773,2.488,1.016,1.669);
  box(g,0x786364,0,1.081,-11.773,2.58,.077,1.737);
@@ -11138,7 +11298,8 @@ function installLightGrid(texture){
    if(!m.isMesh||!a||done.has(a)||a.transparent||!(a.isMeshLambertMaterial||a.isMeshBasicMaterial))return;
    done.add(a);
    const type=a.map?.userData?.realPhoto?2:a.isMeshBasicMaterial?1:0;
-   a.customProgramCacheKey=()=>('templeField28_'+type);
+   const patina=a.map===pigment;
+   a.customProgramCacheKey=()=>('templeField33_'+type+(patina?'patina':''));
    a.onBeforeCompile=s=>{
      s.uniforms.skylight32=env32.uTime;s.uniforms.hallAtlas={value:texture};s.uniforms.hallGrid={value:scale};s.uniforms.hallBase={value:offset};
      s.vertexShader='varying vec3 hallCoord;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nhallCoord=(modelMatrix*vec4(transformed,1.0)).xyz;');
@@ -11158,11 +11319,26 @@ function installLightGrid(texture){
        }
        `+s.fragmentShader;
      const dose=type===2?.77:type===1?.42:1.;
+     if(patina)s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+       vec3 pores33=texture2D(map,vMapUv).rgb-vec3(.5);
+       float timber33=smoothstep(.016,.122,diffuseColor.r-diffuseColor.g);
+       float gild33=smoothstep(.21,.655,diffuseColor.r)*smoothstep(.07,.255,diffuseColor.g)*(1.-smoothstep(.14,.56,diffuseColor.b));
+       float graze33=mix(mix(pores33.y,pores33.x,timber33),pores33.z,gild33);
+       diffuseColor.rgb*=1.+.654*graze33;
+     `);
+     const restore33=type===2?`
+       vec3 detail33=outgoingLight;
+       float lum33=dot(detail33,vec3(.28,.6,.12));
+       float rise33=clamp(dFdy(lum33)*.41-dFdx(lum33)*.24,-.074,.094);
+       float catch33=smoothstep(.074,.41,detail33.r-detail33.b);
+       float near33=1.-smoothstep(3.3,10.,length(hallCoord-cameraPosition));
+       outgoingLight+=detail33*near33*(rise33*(1.3+.66*catch33)+.11*catch33*lightHere.b);
+     `:'';
      const sheen=!type?`
        vec3 V=normalize(cameraPosition-hallCoord);
        vec3 N=normalize(vec3(dot(normal,viewMatrix[0].xyz),dot(normal,viewMatrix[1].xyz),dot(normal,viewMatrix[2].xyz)));
        float ndv=clamp(dot(N,V),0.,1.);
-       vec3 key=normalize(vec3(-.429,1.,.69));
+       vec3 key=normalize(mix(mix(vec3(-.429,1.,.69),vec3(-.68,.414,-.806),min(skylight32,1.)),vec3(.364,.566,-.89),max(0.,skylight32-1.)));
        float metallic=smoothstep(.28,.88,diffuseColor.r)*smoothstep(.065,.4,diffuseColor.g)*(1.-smoothstep(.15,.55,diffuseColor.b));
        float fres=pow(1.-ndv,4.);
        float spec=pow(max(0.,dot(normalize(V+key),N)),29.);
@@ -11177,6 +11353,7 @@ function installLightGrid(texture){
        indirect+=vec3(.99,.813,.55)*lightHere.b;
        outgoingLight*=mix(vec3(1.),indirect,${dose.toFixed(3)});
        ${sheen}
+       ${restore33}
        float night32=max(skylight32-1.,0.);
        float dusk32=1.-abs(skylight32-1.);
        float warm32=clamp(.21+lightHere.b*1.89+.18*(1.-skyPart),0.,1.);
@@ -11224,7 +11401,7 @@ function software3D(canvas){
      const r=sRGB[Math.min(4095,glaze+4095*mat.r*(C?C[k]:1)*power)|0];
      const v=sRGB[Math.min(4095,glaze*.851+4095*mat.g*(C?C[k+1]:1)*power*.969)|0];
      const b=sRGB[Math.min(4095,glaze*.65+4095*mat.b*(C?C[k+2]:1)*power*.905)|0];
-     rgb[i]=0xff000000|b<<16|v<<8|r
+     rgb[i]=(m.map===pigment?0xfe000000:0xff000000)|b<<16|v<<8|r
    }
    const chunks=[];
    if(staticObject&&ix.length>1800){
@@ -11352,6 +11529,13 @@ function software3D(canvas){
        const rgb=pixels[i],R=rgb&255,G=rgb>>8&255,B=rgb>>16&255;
        const haze=Math.min(.12,d*d*.000072);
        const bounce=.64+sky*.294+sun*.128;
+       if(d<10&&(rgb>>>24)===254&&grain33){
+           const xx=X*dx+x0+.027,zz=Z*dz+z0-.045,yy=Y*dy-.99;
+           const u=(xx+.71*zz)*172.8,v=(yy+.61*zz-.24*xx)*172.8;
+           const band=R>154&&G>79&&B<148&&G<R-10?2:R>G+22?0:1;
+           let l=grain33[((Math.floor(u)&255)<<2)+((Math.floor(v)&255)<<10)+band]-128;
+           ao*=1+(l*.00159+(band===2?.055:0))*Math.min(1,(10-d)*.19)
+       }
        const K=ao*(1-haze);
        const fog=haze*175;
        let rr=R*(bounce+lamp*.53)*K+fog;
@@ -11641,7 +11825,7 @@ function move(dt){
 function updateHud(){
  const a=spots.filter(s=>dist(s,player)<2.24&&clear(player.x,player.z,s.x,s.z,.083)).sort((a,b)=>dist(a,player)-dist(b,player))[0];
  if(nearby!==a||changed){
-   nearby=a;$('read').hidden=!a||!!auto.length||!!ritual;$('read').textContent=a?(a.moon?'月老故事・集章':a.name+'・導覽'):'';
+   nearby=a;$('read').hidden=!a||!!auto.length||!!ritual;$('read').textContent=a?(a.moon?'再次參拜・月老故事':a.name+'・導覽'):'';
    $('where').textContent=a?.name||site.name;
    $('toMoon').hidden=!!auto.length||!!a?.moon||!!ritual;$('walking').hidden=!auto.length||!!ritual;
    if(a?.moon&&!stamped(site))$('read').textContent='參拜月老・蓋章'
@@ -11658,11 +11842,11 @@ function frame(now){
  if(document.hidden||$('panel').open){prior=now;return}
  const busy=auto.length||ritual||rite32.active||drag||dive||joyId!==null||pressed.size||alignTo||speed>.002;
  if(renderer.isCPU){
-   if(!busy&&!changed&&!cpuWalking&&(!env32.busy||now-lastRender<315)){prior=now;env32.paint();return}
+   if(!busy&&!changed&&!cpuWalking&&(!env32.busy&&!guest33.on||now-lastRender<315)){prior=now;env32.paint();return}
    if(!!busy!==cpuWalking){cpuWalking=!!busy;renderer.setSize(innerWidth,innerHeight,cpuWalking)}
  }else if(!busy&&!changed&&now-lastRender<68)return;
  const dt=Math.min(renderer.isCPU?.164:.089,Math.max(.001,(now-prior)*.001||.016));
- peopleStep32=Math.min(.35,Math.max(.001,(now-lastRender)*.001));lastRender=prior=now;clock+=dt;if(!rite32.active)move(dt);update(dt);updateHud();renderer.render(scene,camera);env32.paint(true);changed=false
+ peopleStep32=Math.min(.35,Math.max(.001,(now-lastRender)*.001));lastRender=prior=now;clock+=dt;if(!rite32.active)move(dt);update(dt);updateHud();guest33.update(peopleStep32||dt);renderer.render(scene,camera);env32.paint(true);changed=false
 }
 function cancelRoute(){auto=[];goal=null;alignTo=null;dive=0;changed=true}
 function release(){pressed.clear();stick.x=stick.y=0;drag=joyId=null;$('nub').style.transform='';changed=true}
@@ -11689,7 +11873,7 @@ function tapFloor(x,y){
  if(dist(player,hit)>30||!free(hit.x,hit.z)){notify('請點近一些、沒有障礙物的地面。');return}follow(hit,false)
 }
 function openPane(title,html){
- manual();hush();$('article').innerHTML='<h2>'+title+'</h2>'+html;$('article').scrollTop=0;if(!$('panel').open)$('panel').showModal()
+ manual();guest33.silence();hush();$('article').innerHTML='<h2>'+title+'</h2>'+html;$('article').scrollTop=0;if(!$('panel').open)$('panel').showModal()
 }
 
 // Full-frame, opt-in reference photographs, separate from the 3D renderer.
@@ -11740,14 +11924,130 @@ function panorama31(n){const rows=panos31[site.id];if(!rows)return null;return r
 function panoURL31(p){return 'https://www.google.com/maps/@?api=1&map_action=pano&pano='+p[1]+'&heading='+p[2]+'&pitch='+p[3]+'&fov=96'}
 function panolink31(n){const p=panorama31(n);return outside(panoURL31(p),p[0])}
 
+// Photographic framing relative to each stop. Vertical FOV, pitch and heading deltas,
+// local right/up/back offsets. The map at Nankunshen shows a room, not a photograph.
+const framing33={
+wu0:[19,-0.025],wu1:[30,-0.134,0,0,0.35,-0.5],wu2:[47,-0.013,-0.078,0.245,0.09],wu3:[84,-0.04,0,0,0,0.67],
+chongqing0:[38,0.067],chongqing1:[58,0.07,-0.19,-1.08,0,0.45],chongqing2:[42,-0.04,-0.04],chongqing3:[31,-0.153,0.126],
+mazu0:[45,0.037,0,0,0,1.75],mazu1:[43,0.17,0,0,-0.95,6.95],mazu2:[82,0.376,0,0.777,0.283,-3.437],mazu3:[29,-0.171],mazu4:[59,0.131,-0.57,-2.01,0.75,-1.09],
+guanyin0:[46,-0.072,-0.472,-4.084,0,2.295],guanyin1:[67,0.09],guanyin2:[78,-0.064,0,0,0,0.53],guanyin3:[76,0.01,0,0,0,2.53],guanyin4:[74,0,0,0,0,0.83],
+nankun0:[48,-0.178,0,0,0,3.29],nankun1:[43,-0.036,-0.413,-2.93,0,0.81],nankun2:[72,-0.126],nankun3:[24,0.464],nankun4:[54,0],
+lingji0:[52,0.01,0,0,0,2.6],lingji1:[49,0.039],lingji2:[52,0.14,-0.46,-1.26,0.12],lingji3:[57,0.194,0.656,1.63,0.06],
+luermen0:[67,0.056,0,0,0,3.8],luermen1:[74,-0.009,0,0,0,4.15],luermen2:[41,0.03],luermen3:[44,0.004],luermen4:[62,0.037,0.306,0.764,0,0.73],
+tucheng0:[40,0.016,0,0,0,6.5],tucheng1:[78,0.077,0,0,0,2.9],tucheng2:[75,0.18,0.279,1.35,0,2.68],tucheng3:[69,0.011,0.429,2.42,0,1.61],tucheng4:[69,0.069,0.146,1.068],tucheng5:[76,0.01,0,0,0,0.26],tucheng6:[46,0.147,0.822,33,0,-37.46],tucheng7:[48,-0.038,1.011,19.2,0,-6.9],tucheng8:[59,0.014,1.054,17.01,0,-8.35],
+};
+function compareSpot33(s=nearby){
+ if(!views?.length)return;
+ if(Number.isInteger(s))s=spots[s];
+ const exact=views.findIndex(row=>spots[row[0]]===s);
+ const closest=views.reduce((a,v,i)=>dist(spots[v[0]],s||player)<dist(spots[views[a][0]],s||player)?i:a,0);
+ compareView(exact<0?closest:exact)
+}
+function markup33(i,title){
+ const diagram=site.id==='nankun'&&i===4;
+ return '<section class="duo33" aria-label="實景與模型對照">'+
+  '<div class="duoHead33"><b>'+title+'</b><span id="duoHint33" aria-live="polite">準備對照畫面…</span></div>'+
+  '<div class="duoBox33"><div id="duoFrame33" class="wait33">'+
+   '<canvas id="duoRender33" role="img" aria-label="'+site.name+title+'立體場景"></canvas>'+
+   '<div id="duoSlice33"><img id="duoImg33" draggable="false" alt="'+site.name+title+'實景"></div>'+
+   '<span class="duoLeft33">'+(diagram?'參拜圖':'實景')+'</span><span class="duoRight33">'+(diagram?'娘媽殿':'3D 重建')+'</span>'+
+   '<input type="range" id="duoRange33" value="50" min="0" max="100" aria-label="左右滑動比較實景與 3D" aria-disabled="true">'+
+   '<div class="duoRule33"><i><svg viewBox="0 0 32 18" width="29" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m10 3-6 6 6 6m12-12 6 6-6 6"/></svg></i></div>'+
+  '</div></div><div class="duoTools33">'+
+   '<button id="duoReset33" disabled>重設對照</button><button id="duoScale33" disabled>同步放大</button><button id="seePhoto">看原照 ↗</button></div>'+
+   (diagram?'<small>左邊是廟方的參拜圖，右邊為圖中娘媽殿的月老重建示意。</small>':'<small>從同一景點取景，3D 視角、比例與擺設可能和照片不同。</small>')+'</section>'
+}
+// Draw a still from the installed world using an independent camera, with the
+// original shot's aspect ratio. The player, current view and zoom are untouched.
+function still33(i,q,img,c){
+ const [fov,up=0,yaw=0,right=0,high=0,back=0]=framing33[site.id+i]||[53];
+ const screen=$('screen'),aspect=img.naturalWidth/img.naturalHeight;
+ const eye=new T.PerspectiveCamera(fov,aspect,.036,139);
+ const sn=Math.sin(q.heading),cs=Math.cos(q.heading),z=site.id==='tucheng'&&i===6?87.264:q.z;
+ eye.position.set(q.x+cs*right+sn*(back-.058),floorHeight(q.x,q.z)+1.583+high,z-sn*right+cs*(back-.058));
+ eye.rotation.set(lookPitch(q)+up,q.heading+yaw,0,'YXZ');
+ eye.updateMatrixWorld(true);
+ const old=walkingLamp.position.clone(),hide=[avatar.root,avatar.hands,shadow,...scene.children.filter(m=>m.name==='廟埕行人'||m.name==='合掌參拜'||m.name==='隨行導覽')].filter(m=>m.visible);
+ const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+ c.width=Math.round(k*img.naturalWidth);c.height=Math.round(k*img.naturalHeight);
+ const priorShadows=people32.shadows.splice(0);
+ try{
+  hide.forEach(m=>m.visible=false);
+  walkingLamp.position.set(q.x-sn*.65,floorHeight(q.x,q.z)+2.65,q.z-cs*.65);
+  renderer.render(scene,eye);
+  c.getContext('2d').drawImage(screen,0,0,c.width,c.height);
+ }finally{
+  people32.shadows.push(...priorShadows);
+  hide.forEach(m=>m.visible=true);walkingLamp.position.copy(old);changed=true;
+  renderer.render(scene,camera)
+ }
+}
+function pair33(i){
+ const box=$('duoFrame33'),img=$('duoImg33'),hint=$('duoHint33'),c=$('duoRender33'),r=$('duoRange33'),reset=$('duoReset33'),zoomBtn=$('duoScale33');
+ if(!box?.classList||!c?.getContext)return;
+ let zoomed=false,x=0,y=0,grab=null;
+ function sync(){
+   const v=+r.value;
+   box.style.setProperty('--cut',v+'%');
+   box.style.setProperty('--dx',x+'%');box.style.setProperty('--dy',y+'%');
+   r.setAttribute('aria-valuetext','實景 '+v+'%，3D '+(100-v)+'%');
+   box.querySelector('.duoLeft33').hidden=v<23;
+   box.querySelector('.duoRight33').hidden=v>73
+ }
+ function setScale(b){
+   zoomed=b;box.classList.toggle('large33',b);zoomBtn.setAttribute('aria-pressed',String(b));
+   zoomBtn.textContent=b?'縮回全景':'同步放大';
+   hint.textContent=b?'拖動畫面看細節，拉白線比對':'左右拖曳白線比對';
+   x=y=0;sync()
+ }
+ const valid=()=>box.isConnected&&$('panel').open;
+ r.oninput=sync;
+ r.disabled=true;
+ zoomBtn.onclick=()=>setScale(!zoomed);
+ reset.onclick=()=>{r.value='50';setScale(false)};
+ function moveCut(e){
+  if(!grab||e.pointerId!==grab.id)return;
+  const rect=box.getBoundingClientRect();
+  if(grab.pan){
+    x=clamp(grab.x+(e.clientX-grab.u)*100/rect.width,-50,50);
+    y=clamp(grab.y+(e.clientY-grab.v)*100/rect.height,-50,50)
+  }else r.value=clamp(Math.round((e.clientX-rect.left)*100/rect.width),0,100);
+  sync()
+ }
+ box.onpointerdown=e=>{
+  if(r.disabled||e.button!==0||grab)return;
+  const b=box.getBoundingClientRect();
+  grab={id:e.pointerId,pan:zoomed&&Math.abs(e.clientX-b.left-b.width*(+r.value/100))>23,x,y,u:e.clientX,v:e.clientY};
+  box.setPointerCapture(e.pointerId);moveCut(e)
+ };
+ box.onpointermove=moveCut;
+ box.onlostpointercapture=box.onpointerup=box.onpointercancel=e=>{if(grab?.id===e.pointerId)grab=null};
+ img.onerror=()=>{hint.textContent='照片未載入，請重選此景點。'};
+ img.onload=()=>{
+   if(!valid())return;
+   const ratio=img.naturalWidth/img.naturalHeight;
+   box.style.setProperty('--aspect33',ratio);
+   requestAnimationFrame(()=>{
+    if(!valid())return;
+    try{
+     still33(i,spots[views[i][0]],img,c);
+     box.classList.remove('wait33');
+     zoomBtn.disabled=reset.disabled=r.disabled=false;r.removeAttribute('aria-disabled');setScale(false)
+    }catch(err){hint.textContent='暫時只能顯示實景照片。'}
+   })
+ };
+ img.src=viewSrc(i)
+}
+
 function compareView(i=0){
  const [n,title,note,by,file]=views[i];
  const byOnly=site.id==='luermen'&&i===0;
  const detailURL=views[i][5]||'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file);
  const square=site.id==='tucheng'&&n<3;
  const street=square?'https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgID6wayniwE&heading='+[1,318.75,46.42][n]+'&pitch=-9&fov=100':panorama31(n)?panoURL31(panorama31(n)):mapURL(address(site));
- openPane(site.name+'・實景對照','<div class="row refTabs">'+views.map((s,j)=>'<button aria-pressed="'+(i===j)+'" data-pic="'+j+'">'+s[1]+'</button>').join('')+'</div><button id="seePhoto" aria-label="放大實景照片"><img class="real"  src="'+viewSrc(i)+'" alt="'+site.name+title+'實景"><span>放大實景 ↗</span></button><p>'+note+'</p><button id="pin" class="action">帶路到'+title+'・保留對照圖</button><div class="row"><button id="pinHere">原地對照</button><button id="backList">回到導覽</button></div><p class="note">'+outside(street,square?'Google 廣場全景':(panorama31(n)?.[0]||'Google 地圖'))+'　'+outside(detailURL,'照片原頁')+'<br>攝影／'+by+'，縮圖依 '+outside('https://creativecommons.org/licenses/'+(byOnly?'by':'by-sa')+'/4.0/',byOnly?'CC BY 4.0':'CC BY-SA 4.0')+' 分享。照片拍攝時間不一，陳設可能有變動。</p>');
+ openPane('<span>'+site.name+'</span><span>・實景對照</span>','<div class="row refTabs">'+views.map((s,j)=>'<button aria-pressed="'+(i===j)+'" data-pic="'+j+'">'+s[1]+'</button>').join('')+'</div>'+markup33(i,title)+'<p>'+note+'</p><button id="pin" class="action">帶路到'+title+'・保留對照圖</button><div class="row"><button id="pinHere">原地對照</button><button id="backList">回到導覽</button></div><p class="note">'+outside(street,square?'Google 廣場全景':(panorama31(n)?.[0]||'Google 地圖'))+'　'+outside(detailURL,'照片原頁')+'<br>攝影／'+by+'，縮圖依 '+outside('https://creativecommons.org/licenses/'+(byOnly?'by':'by-sa')+'/4.0/',byOnly?'CC BY 4.0':'CC BY-SA 4.0')+' 分享。照片拍攝時間不一，陳設可能有變動。</p>');
  $('article').querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>compareView(+b.dataset.pic));
+ pair33(i);
  $('seePhoto').onclick=()=>{
    const r=$('realDialog'),pic=$('realFull'),pane=$('picPan'),zoom=$('picZoom');
    $('photoCaption').textContent=site.name+'・'+title;
@@ -11773,37 +12073,39 @@ function walkOrder(){
  const order=({nankun:[6,0,1,2,3,7,4,5],luermen:[0,1,6,2,3,4,5],wu:[0,1,2,12,6,7,8,3,4,9,10,11,5]})[site.id]||[];
  return [...new Set([...order,...spots.map((s,i)=>i)])].filter(i=>spots[i]);
 }
-function guideAI(){encounter(site,openPane,()=>{$('panel').close();follow(spots.find(s=>s.moon))}).ask()}
+function guideAI(){guest33.ask()}
 function guide(){
  if(ritual)return;
- openPane(site.full||site.name,'<p>選一站讓角色帶路，也可以自己走。</p><div class="row"><button id="insideAsk">AI 導覽員</button><button id="insideWall">我的許願牆</button></div>'+(views?'<button class="photoOpen" id="compare">實景對照 <span>看現場照片 ↗</span></button>':'')+(panos31[site.id]?'<p class="note">'+panos31[site.id].map(p=>outside(panoURL31(p),p[0])).join('　')+'</p>':'')+'<div class="stoplist">'+walkOrder().map((i,j)=>'<button data-stop="'+i+'"><em>'+roman(j)+'</em><strong>'+spots[i].name+'</strong><span>'+(spots[i].moon?'集章':'帶路')+' →</span></button>').join('')+'</div><div class="row"><button id="begin">回到廟埕</button><button id="about">參訪資料</button></div><p class="note">拖曳轉身，點地面行走。按 W A S D 移動、V 切換視角、Z 放大。手機可用左下搖桿移動，雙指放大縮小。點小地圖選路線，點左上喇叭開啟環境音。</p>');
+ openPane(site.full||site.name,'<p>跟著小緣逐站聽故事，或從下方選擇目的地。</p><div class="row"><button id="inside33" class="go33">小緣陪走</button><button id="insideAsk">問小緣</button><button id="insideWall">我的許願牆</button></div>'+(views?'<button class="photoOpen" id="compare">實景對照 <span>滑動比較照片與 3D ↗</span></button>':'')+(panos31[site.id]?'<p class="note">'+panos31[site.id].map(p=>outside(panoURL31(p),p[0])).join('　')+'</p>':'')+'<div class="stoplist">'+walkOrder().map((i,j)=>'<button data-stop="'+i+'"><em>'+roman(j)+'</em><strong>'+spots[i].name+'</strong><span>'+(spots[i].moon?'集章':'帶路')+' →</span></button>').join('')+'</div><div class="row"><button id="begin">回到廟埕</button><button id="about">參訪資料</button></div><p class="note">拖曳轉身，點地面行走。按 W A S D 移動、V 切換視角、Z 放大。手機可用左下搖桿移動，雙指放大縮小。點小地圖選路線，點左上喇叭開啟環境音。</p>');
  $('article').querySelectorAll('[data-stop]').forEach(b=>b.onclick=()=>{$('panel').close();$('inset').hidden=true;follow(spots[+b.dataset.stop])});
  $('begin').onclick=()=>{$('panel').close();start(spawn.x,spawn.z,spawn.a);pitch=entryPitch();$('inset').hidden=true;view(true);changed=true};
- $('about').onclick=about;$('insideAsk').onclick=guideAI;$('insideWall').onclick=()=>encounter(site,openPane).wall();
+ $('about').onclick=about;$('inside33').onclick=guest33.menu;$('insideAsk').onclick=guideAI;$('insideWall').onclick=()=>encounter(site,openPane).wall();
  if(views?.length)$('compare').onclick=()=>compareView(Math.max(0,views.findIndex(v=>spots[v[0]]===nearby)))
 }
 function about(){
- openPane('參訪資料','<p>'+(site.full||site.name)+'<br>'+site.addr+'<br>'+outside(mapURL(address(site)),'開啟 Google 地圖')+'</p><p>'+site.visit+' '+outside(sight(site),site.url?'地方廟宇介紹':'台南旅遊網')+'</p>'+(site.id==='wu'?'<a href="../wumiao-3d/">原版武廟十站參拜 ↗</a>':'')+'<p class="note">此處呈現民俗文化。建築比例、局部陳設及未入鏡的角度為重建示意，實際參訪請依廟方公告。</p><div class="credits">'+(photoCredits[site.id]||'')+'</div>')
+ openPane('參訪資料','<p>'+guest33.ritualNote+'</p>'+guest33.source()+'<p>'+(site.full||site.name)+'<br>'+site.addr+'<br>'+outside(mapURL(address(site)),'開啟 Google 地圖')+'</p><p>'+site.visit+' '+outside(sight(site),site.url?'地方廟宇介紹':'台南旅遊網')+'</p>'+(site.id==='wu'?'<a href="../wumiao-3d/">原版武廟十站參拜 ↗</a>':'')+'<p class="note">此處呈現民俗文化。建築比例、局部陳設及未入鏡的角度為重建示意，實際參訪請依廟方公告。</p><div class="credits">'+(photoCredits[site.id]||'')+'</div>')
 }
 function readSpot(s){
  if(!s||ritual)return;
  const order=walkOrder(),next=spots[order[order.indexOf(spots.indexOf(s))+1]];
- openPane(s.name,'<p>'+s.info+'</p>'+(s.moon&&['nankun','luermen'].includes(site.id)?'<p class="note">'+(site.id==='nankun'?'神像依玉珮、手杖與婚姻簿等文字記載塑造。對照圖標示月老所在的娘媽殿。':'造型參照現場照片，衣紋取自同廟其他神像。')+'</p>':'')+audioUI()+(s.moon?'<div class="callout">'+site.rite+'</div><button class="action" id="bond">求紅線・抽姻緣籤・許願</button><button id="pray" class="next">第一人稱參拜・點香與擲筊</button><button id="tossNow32">直接體驗擲筊</button><button id="stampNow">'+(stamped(site)?'查看印章':'直接蓋章')+'</button><p class="note">自由參加的民俗體驗，不代替現場參拜。</p>':'<button id="nextStop" class="action">繼續導覽　'+(site.id==='tucheng'?'':next?next.name+' →':'看全部地點')+'</button>'));
+ openPane(s.name,'<p>'+s.info+'</p>'+(s.moon&&['nankun','luermen'].includes(site.id)?'<p class="note">'+(site.id==='nankun'?'神像依玉珮、手杖與婚姻簿等文字記載塑造。對照圖標示月老所在的娘媽殿。':'造型參照現場照片，衣紋取自同廟其他神像。')+'</p>':'')+audioUI()+(s.moon?'<div class="callout">'+site.rite+'</div><button class="action" id="bond">求紅線・抽姻緣籤・許願</button><button id="pray" class="next">第一人稱參拜・點香與擲筊</button><button id="tossNow32">直接體驗擲筊</button><button id="stampNow">'+(stamped(site)?'查看印章':'直接蓋章')+'</button><p class="note">自由參加的民俗體驗，不代替現場參拜。</p>':'<button id="nextStop" class="action">繼續導覽　'+(next?next.name+' →':'看全部地點')+'</button>'));
  if(panos31[site.id]&&panos31[site.id].some(p=>p[4].includes(spots.indexOf(s))))$('article').insertAdjacentHTML('beforeend','<p class="note">'+panolink31(spots.indexOf(s))+'</p>');
  const idx=views?.findIndex(v=>spots[v[0]]===s);
  if(idx>=0){$('article').insertAdjacentHTML('beforeend','<button id="nearPic" class="photoOpen">實景對照 <span>看'+views[idx][1]+'照片 ↗</span></button>');$('nearPic').onclick=()=>compareView(idx)}
- connectAudio(site,s.info+(s.moon?site.story:''));
+ connectAudio({...site,en:guest33.clip(s,1),ja:guest33.clip(s,2)},s.info+(s.moon?site.story:''));
  if(s.moon){
-   $('bond').onclick=()=>encounter(site,openPane).start();
-   $('tossNow32').onclick=finishRite;$('pray').onclick=()=>{if($('stage').classList)return rite32.startAt(s);$('panel').close();heading=player.yaw=s.heading;pitch=lookPitch(s);view(third);ritual=clock+.001;changed=true;notify('一炷心香，向月老行禮。',3200)};
+   if($('stage').classList)devotion33.atMoon(s);
+   $('bond').onclick=()=>devotion33.games().start();
+   $('tossNow32').onclick=finishRite;$('pray').onclick=()=>{if($('stage').classList)return devotion33.direct(s);$('panel').close();heading=player.yaw=s.heading;pitch=lookPitch(s);view(third);ritual=clock+.001;changed=true;notify('一炷心香，向月老行禮。',3200)};
    $('stampNow').onclick=stampNow
- }else $('nextStop').onclick=()=>{if(!next||site.id==='tucheng')return guide();$('panel').close();$('inset').hidden=true;follow(next)}
+ }else $('nextStop').onclick=()=>{if(!next)return guide();$('panel').close();$('inset').hidden=true;follow(next)}
 }
 // 筊杯：在獨立畫布上繪製木紋、平底與弧背，沿落地後的筊面讀取結果。
 function finishRite(){
  openPane('向月老行禮','<section class="jiao32"><p>'+site.bless+'</p><canvas id="jiao32" width="800" height="416" role="img" aria-label="一對朱紅筊杯，一平一凸"></canvas><p id="result" role="status" aria-live="polite">輕點擲筊，或按住蓄力後放開。</p><button id="toss" class="action" type="button">模擬擲筊</button><div class="ritualLinks"><button id="bond" class="next">求紅線・抽姻緣籤・許願</button><button id="stampNow">收下印章</button></div><p class="note">民俗體驗，模擬結果僅供認識筊面。</p></section>');
  $('stampNow').onclick=stampNow;
- $('bond').onclick=()=>encounter(site,openPane).start();
+ $('bond').onclick=()=>devotion33.games().start();
+ if($('stage').classList)devotion33.atToss();
  const canvas=$('jiao32'),button=$('toss'),status=$('result'),panel=$('panel');
  const ctx=canvas.getContext?.('2d');
  const active=()=>panel.open&&$('jiao32')===canvas&&canvas.isConnected!==false;
@@ -12123,15 +12425,15 @@ function events(){
  $('zoombtn').onclick=()=>zoom(mag>=4?1:mag<2?2:4);
  let wheelTime=-1000;can.onwheel=e=>{e.preventDefault();if(rite32.active)return;if(e.timeStamp-wheelTime<260)return;wheelTime=e.timeStamp;if(e.deltaY<0&&mag<4)zoom(Math.min(4,mag*2));else if(e.deltaY>0&&mag>1)zoom(Math.max(1,mag/2))};
  window.addEventListener('keydown',e=>{
-   if(rite32.active){if(e.code==='Escape')rite32.stop(false);return}if($('panel').open||ritual||e.ctrlKey||e.altKey||e.metaKey)return;
+   if($('realDialog').open)return;if(rite32.active){if(e.code==='Escape')rite32.stop(false);return}if($('panel').open||ritual||e.ctrlKey||e.altKey||e.metaKey)return;
    const k=e.code;if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)){e.preventDefault();pressed.add(k);cancelRoute()}
    if(e.repeat)return;
-   if(k==='KeyV')view(!third);if(k==='KeyZ')$('zoombtn').click();if(k==='Escape'&&mag>1)zoom(1);if(k==='KeyM')guide()
+   if(k==='KeyV')view(!third);if(k==='KeyZ')$('zoombtn').click();if(k==='Escape'&&mag>1)zoom(1);if(k==='KeyM')guide();if(k==='KeyG')guest33.menu()
  });
  window.addEventListener('keyup',e=>pressed.delete(e.code));window.addEventListener('blur',release);window.addEventListener('resize',size)
 }
 function setup(){
- size();events();pitch=entryPitch();view(true);dive=0;env32.init();nav32.init();
+ size();events();pitch=entryPitch();view(true);dive=0;env32.init();nav32.init();guest33.init();
  if(params.get('compare')==='moon'){
    const i=views?.findIndex(v=>spots[v[0]].moon)??-1;
    if(spots.some(a=>a.moon)){
@@ -12240,6 +12542,23 @@ const people32=(()=>{
      drop(0x9d958d,-.036,.269,.014,.109,.074,.125);
      for(let s of [-1,1])drop(hair,.098*s,.115,.066,.044,.033,.059);
    }
+   // A senior visitor in bronze-frame spectacles and a woven temple sash.
+   if(k===3){
+     for(const s of [-1,1]){
+       for(let i=0;i<12;i++){
+         let a=TAU*i/12;
+         drop(0x7d4834,.05*s+.039*cos(a),.108+.028*sin(a),-.135+.008*s*cos(a),.011,.008,.004,5)
+       }
+       drop(0x674636,.114*s,.115,-.067,.006,.005,.062);
+       drop(0xbab1a4,.062*s,.146,-.122,.024,.006,.005)
+     }
+     drop(0x744233,0,.113,-.139,.017,.004,.004,5)
+   }
+   if(k===2){
+     form(0x4e3842,12,[[.025,.094,.075,0,.052],[.053,.135,.102,0,.041],[.16,.139,.101,0,.06]]);
+     for(let i=0;i<6;i++)drop(0xf7d6a3,.125,.192+.018*sin(i*PI/3),-.066+.018*cos(i*PI/3),.01,.011,.01,5);
+     drop(0xad3d33,.128,.192,-.066,.01)
+   }
    flush(head);
    // Mandarin collar, contrasting placket and hand knotted fasteners.
    form(coat,14,[[-.091,.175,.138],[-.056,.184,.14],[.069,.17,.117],[.112,.171,.116],[.245,.18,.122,0,-.006],[.343,.198,.112],[.396,.194,.099],[.434,.091,.072]]);
@@ -12262,6 +12581,21 @@ const people32=(()=>{
      for(let i=0;i<6;i++)drop(trim,.107+.018*sin(PI*i/3),.063+.018*cos(PI*i/3),.237,.009,.009,.005,5);
      drop(gilt,.107,.063,.239,.009,.009,.006,5)
    }
+   if(k===3){
+     form(0x9c3d29,8,[[-.075,.037,.008,-.126,-.108],[.086,.043,.01,-.054,-.117],[.239,.043,.009,.027,-.131],[.361,.043,.009,.111,-.089],[.405,.037,.013,.126,-.056],[.429,.026,.051,.118,-.004]]);
+     form(0x9c3d29,8,[[-.075,.037,.008,-.126,.108],[.086,.043,.01,-.054,.117],[.239,.043,.009,.027,.124],[.361,.043,.009,.111,.089],[.405,.037,.013,.126,.056],[.429,.026,.051,.118,.004]]);
+     drop(gilt,.116,.346,-.101,.024,.023,.01,8);
+     drop(0x216552,.116,.346,-.108,.012,.011,.008,8)
+   }else if(k===2){
+     for(let j=0;j<19;j++){
+       const t=PI*j/18;
+       drop(0xecc995,.092*cos(t),.448-.135*sin(t),-.059-.07*sin(t),.008,.011,.008,5)
+     }
+     drop(0x37868a,0,.294,-.132,.017,.024,.012,7)
+   }else if(k===1){
+     form(0x469496,8,[[-.121,.034,.026,-.097,.171],[.019,.038,.037,-.097,.171],[.047,.029,.03,-.097,.171]]);
+     form(0xbfc5b8,8,[[.037,.03,.031,-.097,.171],[.063,.024,.028,-.097,.171]])
+   }
    // Joined hands. A bow moves the shoulders, hands and head together from the waist.
    if(!walker)for(let s of [-1,1]){
      form(coat,9,[[.116,.056,.051,.225*s,-.104],[.16,.077,.078,.231*s,-.081],[.291,.074,.079,.218*s,-.033],[.373,.071,.077,.186*s,0],[.405,.049,.054,.17*s,0]]);
@@ -12269,6 +12603,14 @@ const people32=(()=>{
      form(trim,8,[[.27,.056,.066,.081*s,-.251],[.301,.044,.048,.049*s,-.261]]);
      form(skin,9,[[.285,.029,.038,.051*s,-.259],[.337,.027,.042,.026*s,-.272],[.376,.023,.04,.023*s,-.282],[.416,.019,.037,.02*s,-.295],[.441,.011,.023,.015*s,-.302]]);
      drop(skin,.039*s,.35,-.238,.014,.026,.018);
+     for(let finger=0;finger<4;finger++){
+       let h=.429+.02*sin(finger*PI/3);
+       drop(skin,.019*s,h-.019,-.326+.015*finger,.012,.028,.009,5)
+     }
+     if(k===2&&s===1)for(let j=0;j<12;j++){
+       const t=TAU*j/12;
+       drop(j%4?0x9a492c:gilt,.044+.031*cos(t),.317-.009*sin(t),-.268+.045*sin(t),.009,.009,.01,5)
+     }
    }
    flush(torso);
    form(pants,10,[[-.11,.13,.074],[-.071,.165,.113],[.036,.146,.086]]);
@@ -12321,7 +12663,7 @@ const people32=(()=>{
    changed=true
  }
  function update(dt){
-   if(!enabled||!ready)return;
+   if(!enabled||!ready){shadows.length=0;return}
    if(!reduced)elapsed+=Math.min(.22,Math.max(0,dt||0));
    const eye=camera.position,forward=camera.matrixWorld.elements;
    const vx=player.x-eye.x,vz=player.z-eye.z,dot=vx*vx+vz*vz;
@@ -12371,7 +12713,13 @@ const people32=(()=>{
          const alpha=Math.atan2(dz,dy),beta=Math.acos(clamp((dy*dy+dz*dz-.403*.403-.386*.386)/(2*.403*.386),-1,1));
          thigh.rotation.x=alpha+Math.atan2(.386*sin(beta),.403+.386*cos(beta));
          shin.rotation.x=-beta;foot.rotation.x=-thigh.rotation.x+beta-lift*(1.5+1.25*cos(phase)*s);
-         arm.rotation.x=-.316*s*stride+.032
+         arm.rotation.x=-.316*s*stride+.032;
+         arm.rotation.z=s*(.021+.036*(1-w)*(.5+.5*cos(t*1.71)));
+         if(k===1&&s===-1){
+           const f=t%(duration+1.87),adjust=ease((f-duration)/.6)*(1-ease((f-duration-.97)/.67));
+           arm.rotation.x+=1.18*adjust;arm.rotation.z-=.18*adjust;
+           head.rotation.x+=.134*adjust
+         }
        }
      }else{
        // Slightly different rhythms prevent worshippers from moving in lockstep.
@@ -12379,11 +12727,16 @@ const people32=(()=>{
        torso.rotation.x=-.057-.392*bow+.008*sin(t*2.25);
        torso.position.z=-.012+.028*bow;
        head.rotation.x=-.079-.137*bow+.012*cos(t*1.06);
-       head.rotation.y=.043*sin(t*.54)
+       head.rotation.y=(.041+.061*(1-bow))*sin(t*.54);
+       torso.rotation.y=(k===3?-.069:.04)*(1-bow)*cos(t*.63);
+       torso.rotation.z=(k===3?-.036:.027)*(1-bow)*sin(t*.955);
+       hip.position.y=.873-(k===3?.017:.01)*bow
      }
    }
  }
- return {init,update,set,shadows};
+ return {init,update,set,shadows,space(x,z){
+   return !enabled||!crew.some(p=>p.root.visible&&(p.root.position.x-x)**2+(p.root.position.z-z)**2<.612)
+ }};
 })();
 
 // The floor plan is built from the same obstacles, destinations and pathfinder used by the walker.
@@ -12639,7 +12992,7 @@ const nav32=(()=>{
 
 // A voluntary three-step virtual rite. The close-up vessel belongs to the simulation.
 const rite32=(()=>{
- let a=0,t0=0,previous,holder,tip,taper,ember;
+ let a=0,t0=0,previous,holder,tip,taper,ember,silent=false,paper33;
  let u=0,lighting=0;
  const smooth=v=>{let k=clamp(v,0,1);return k*k*(3-2*k)};
  function vessel(){
@@ -12671,10 +13024,30 @@ const rite32=(()=>{
  function stage(n){
    a=n;t0=performance.now()*.001;changed=true;
    const desc=['','點亮手中的一炷香','面向月老，默念心願','將香插入模擬香爐','一炷心香，祝福隨行'];
-   $('hint32').textContent=desc[n];$('act32').textContent=['','點香','持香行禮','插香','完成行禮'][n];
-   $('act32').disabled=n===4||(!reduced&&(n===2||n===3))
+   $('hint32').textContent=desc[n];$('act32').textContent=['','點香','持香行禮','插香','行禮完成，準備擲筊…'][n];
+   $('act32').disabled=n===4||(!reduced&&(n===2||n===3));
+   if(n===5){$('hint32').textContent='獻上一份心意，金紙只在畫面呈現';$('act32').textContent='供上金紙'}
+   if(silent&&n===2)$('act32').textContent='鞠躬行禮';
+   if(silent&&n===3)$('act32').textContent='完成行禮'
  }
- function startAt(s){
+ function startAt(s,quiet=false,paper=false){
+    silent=quiet;
+    if(!paper33){
+      paper33=new T.Group();camera.add(paper33);paper33.visible=false;
+      const add=(w,h,d,x,y,z,color,rot=0)=>{
+         const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color}));
+         m.position.set(x,y,z);m.rotation.z=rot;paper33.add(m)
+      };
+      for(let i=0;i<9;i++)add(.168,.216,.0036,0,0,i*.0037,i%2?0xe3ac45:0xffdd86,(i-8)*.012);
+      add(.152,.2,.002,0,0,.0327,0xb83921);
+      add(.144,.192,.002,0,0,.034,0xffdf88);
+      add(.101,.108,.002,0,.016,.036,0xe9a53b);
+      add(.096,.105,.002,0,.016,.038,0xfff2bd);
+      for(let x of [-.061,.061])for(let y of [-.065,-.045,-.025,-.005,.015,.035,.055])add(.009,.009,.002,x,y,.039,0xc74723,.785);
+      add(.14,.025,.004,0,-.075,.04,0xc53321);
+      add(.032,.032,.002,0,-.075,.043,0xffde8b,.785)
+    }
+    paper33.visible=!!paper;
     manual();$('panel').close();hush();previous={third,pitch,heading,mag,originThird};
     if(!holder)vessel();
     view(false);pitch=clamp(lookPitch(s),-.05,.14);player.yaw=heading=s.heading;
@@ -12682,15 +13055,16 @@ const rite32=(()=>{
     $('riteName32').textContent=s.name+'・模擬參拜';
     $('endRite32').onclick=()=>stop(false);$('direct32').onclick=()=>stop(true);
     $('act32').onclick=()=>{
-       if(a===1){sound32.wood();stage(2)}
+       if(a===5){sound32.wood();paper33.visible=false;stage(silent?2:1)}
+       else if(a===1){sound32.wood();stage(2)}
        else if(a===2){sound32.bell();stage(3)}
-       else if(a===3){sound32.wood();stage(4)}
+       else if(a===3){if(silent)return stop(true);sound32.wood();stage(4)}
     };
-    lighting=0;stage(1)
+    lighting=0;stage(paper?5:silent?2:1)
  }
  function stop(complete){
    if(!a)return;
-   a=0;holder.visible=false;avatar.hands.visible=false;if(tip)tip.visible=true;avatar.hands.scale.setScalar(1);avatar.fpHeld.visible=true;avatar.fpHeld.rotation.x=-.15;avatar.hands.position.set(0,0,0);
+   a=0;holder.visible=false;if(paper33)paper33.visible=false;avatar.hands.visible=false;if(tip)tip.visible=true;avatar.hands.scale.setScalar(1);avatar.fpHeld.visible=true;avatar.fpHeld.rotation.x=-.15;avatar.hands.position.set(0,0,0);
    $('worship32').hidden=true;$('stage').classList.remove('offering32');
    heading=player.yaw=previous.heading;pitch=previous.pitch;
    view(previous.third);originThird=previous.originThird;if(previous.mag>1)zoom(previous.mag);
@@ -12700,15 +13074,21 @@ const rite32=(()=>{
  function update(dt){
    if(!a)return;u=Math.max(0,performance.now()*.001-t0);
    const tf=reduced?10:u;
+   if(a===5){
+      holder.visible=false;avatar.hands.visible=false;avatar.root.visible=false;
+      paper33.rotation.set(-.63,-.18,.07);
+      const f=Math.min(1,1/(camera.projectionMatrix.elements[0]*.339),1/(camera.projectionMatrix.elements[5]*.52));
+      paper33.scale.setScalar(f);paper33.position.set(.018*f,(-.143-.25*(1-smooth(tf/.49)))*f,-.65*f);return
+   }
    const k=a===3?smooth(tf/1.85):0;
    const bow=Math.pow(Math.sin(k*PI),2);
-   const present=a===3?smooth((tf-1.22)/.67):a===4?1:0,put=a===4?smooth(tf/.755):0;
+   const present=silent?0:a===3?smooth((tf-1.22)/.67):a===4?1:0,put=a===4?smooth(tf/.755):0;
    const draw=a===4?smooth((tf-.756)/.698):0;
    const light=a>1?(a===2?smooth(tf/.49):1):0;
    if(a===3)$('act32').disabled=tf<1.86;
    if(a===2)$('act32').disabled=tf<.51;
    if(a===3&&tf<1.6)$('hint32').textContent='向月老鞠躬行禮';
-   else if(a===3)$('hint32').textContent='將香插入模擬香爐';
+   else if(a===3)$('hint32').textContent=silent?'謝謝你的心意':'將香插入模擬香爐';
    camera.rotation.x=pitch-.27*bow-.126*present;camera.updateMatrixWorld(true);
    avatar.root.visible=false;avatar.hands.visible=draw<.99;
    avatar.pose(0,0,1,1,clock,0);
@@ -12719,12 +13099,12 @@ const rite32=(()=>{
    avatar.hands.scale.setScalar(f);
    first.position.divideScalar(f);
    avatar.fpHeld.rotation.x=-.119*(1-put);
-   avatar.fpHeld.visible=put<.992;
+   avatar.fpHeld.visible=!silent&&put<.992;
    tip=avatar.fpHeld.children[1].children.slice(-1)[0];tip.visible=light>.44;
    holder.visible=present>.001;
    holder.position.set(0,(-.235-(1-present)*.394)*f,-.727*f);holder.scale.setScalar(f);
    taper.visible=ember.visible=put>=.992;
-   lighting=light;
+   lighting=silent?0:light;
    if(a===4&&u>(reduced?.54:2.21))stop(true)
  }
  function effects(c,w,h,f,t,wisp,halo){
@@ -12741,6 +13121,19 @@ const rite32=(()=>{
 
 // Environmental beds and isolated foley, mixed from the listener's position.
 const sound32=(()=>{
+ // Map a local source to the listener; rotate the stereo image even while a bell is ringing.
+ const voices33=new Set();
+ let reflections33=null,echo33=null,ringPoint33,inner33,fore33;
+ function field33(ref){
+   const x=ref.x-player.x,z=ref.z-player.z,d=Math.hypot(x,z);
+   return {pan:.83*clamp((x*Math.cos(heading)-z*Math.sin(heading))/Math.max(2.1,d),-1,1),strength:.24+.76/(1+(d/14)**1.37)}
+ }
+ function localize33(){
+   for(const item of voices33){
+      const k=field33(item.at);
+      fade(item.level.gain,k.strength);if(item.node)fade(item.node.pan,k.pan)
+   }
+ }
  let ctx,master,out,air,filter,amb,fx,pan,phase0=0,last=0,bellAt=0,woodAt=0,foots=0;
  let enabled=readLocal('ambience32','no')==='yes',gain=clamp(+readLocal('volume32','65')/100,0,1);
  const usable=()=>ctx&&enabled&&ctx.state==='running'&&!document.hidden;
@@ -12757,27 +13150,37 @@ const sound32=(()=>{
    const near=spots.filter(s=>s.moon||/正殿|五王殿|媽祖|觀音|三代廳|火德/.test(s.name)).reduce((d,s)=>Math.min(d,dist(player,s)),80);
    const shelter=Math.max(clamp((7.3-near)/5.8,0,1),player.z<0?.3:0);
    const muted=document.hidden||!enabled;
-   fade(master.gain,muted?0:gain*($('panel').open&&typeof spoken!=='undefined'&&spoken?.isConnected?.valueOf()? .23:1),.044);
+   fade(master.gain,muted?0:gain*((guest33.speaking||$('panel').open&&typeof spoken!=='undefined'&&spoken?.isConnected?.valueOf())? .23:1),.044);
    fade(air.gain,(.73-shelter*.56)*[1,.81,.39][env32.mode]);
    fade(filter.frequency,(12400-shelter*11100)*[1,.85,.43][env32.mode]);
-   if(pan)fade(pan.pan,Math.sin(heading+.35)*.33);
+   if(pan)fade(pan.pan,field33(fore33).pan*.65);
+   if(reflections33)fade(reflections33.gain,shelter*.185,.24);
+   localize33();
    return shelter
  }
- function play(offset,len,level,rate=1,side=0,delay=0){
+ function play(offset,len,level,rate=1,side=0,delay=0,at=null){
     if(!fx||!usable())return;
     const b=ctx.createBufferSource(),a=ctx.createGain();b.buffer=fx;b.playbackRate.value=rate;
     const t=ctx.currentTime+delay,dt=len/rate;
     a.gain.setValueAtTime(.00001,t);a.gain.linearRampToValueAtTime(level,t+.009);
     a.gain.setValueAtTime(level,t+dt*.67);a.gain.exponentialRampToValueAtTime(.0001,t+dt);
     b.connect(a);
-    if(ctx.createStereoPanner){let p=ctx.createStereoPanner();p.pan.value=clamp(side,-1,1);a.connect(p);p.connect(master)}else a.connect(master);
+    const node=ctx.createStereoPanner?.();let final=a;
+    if(node){a.connect(node);node.pan.value=clamp(side,-1,1);final=node}
+    if(at){
+      const v={at,node,level:ctx.createGain()},k=field33(at);
+      v.level.gain.value=k.strength;if(node)node.pan.value=k.pan;
+      final.connect(v.level);final=v.level;voices33.add(v);
+      b.onended=()=>voices33.delete(v)
+    }
+    final.connect(master);if(echo33)final.connect(echo33);
     b.start(t,offset,len);b.stop(t+dt+.015)
  }
  function bell(){
-   play(.266,9.12,.42,.943+.044*Math.random(),-.35*Math.sin(heading+.78));
+   play(.266,9.12,.43,.943+.044*Math.random(),0,0,ringPoint33);
    if(ctx)bellAt=ctx.currentTime+66+Math.random()*59
  }
- function wood(){play(10.014,.683,.41,.95+Math.random()*.10,.31*Math.cos(heading+.8))}
+ function wood(temple=false){play(10.014,.683,.41,.95+Math.random()*.10,.06,0,temple?inner33:null)}
  function hit(v){
    if(!usable())return;
    let a=Math.max(.17,Math.min(1,v));
@@ -12795,6 +13198,17 @@ const sound32=(()=>{
       const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('no audio');
       ctx=new AC();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
       air=ctx.createGain();air.gain.value=0;air.connect(master);
+      const anchor=spots.find(s=>/正殿|金面媽祖|鹿耳門媽|觀音佛祖|媽祖殿/.test(s.name))||spots[0]||spawn;
+      fore33={x:spawn.x+3,z:spawn.z+3.8};inner33={x:anchor.x-1.65,z:anchor.z-1.75};
+      ringPoint33={x:anchor.x+5.8,z:anchor.z+3.5};
+      if(ctx.createDelay){
+         echo33=ctx.createDelay(.25);echo33.delayTime.value=.062;
+         const back=ctx.createGain(),damping=ctx.createBiquadFilter();back.gain.value=.31;
+         damping.type='lowpass';damping.frequency.value=3200;
+         reflections33=ctx.createGain();reflections33.gain.value=0;
+         echo33.connect(damping);damping.connect(back);back.connect(echo33);
+         damping.connect(reflections33);reflections33.connect(master)
+      }
       filter=ctx.createBiquadFilter();filter.type='lowpass';filter.Q.value=.23;
       pan=ctx.createStereoPanner?.();if(pan){filter.connect(pan);pan.connect(air)}else filter.connect(air);
       ctx.onstatechange=labels;
@@ -12833,7 +13247,7 @@ const sound32=(()=>{
      play(x?16.713:17.604,.366,(x?1.06:.85)*(.72+indoors*.27),.935+.138*Math.random(),x?.14:-.14)
    }
    if(t>bellAt&&indoors<.69)bell();
-   if(t>woodAt&&indoors>.56){wood();woodAt=t+6.12+Math.random()*10}
+   if(t>woodAt&&indoors>.56){wood(true);woodAt=t+6.12+Math.random()*10}
  }
  return{init,hit,update,labels,toggle,wood,bell,setGain,get volume(){return Math.round(gain*100)},get enabled(){return enabled}}
 })();
@@ -12853,6 +13267,14 @@ const env32=(()=>{
  function change(i,persist=true){
    mode=i;uTime.value=mode;changed=true;
    if(persist){setLocal('mood32',names[i]);label()}
+   if(!sun.userData.noon33)sun.userData.noon33=sun.position.clone();
+   if(i===0)sun.position.copy(sun.userData.noon33);
+   else {
+     const len=sun.userData.noon33.distanceTo(sun.target.position);
+     const d=i===1?new T.Vector3(-.68,.414,-.806):new T.Vector3(.364,.566,-.89);
+     sun.position.copy(sun.target.position).addScaledVector(d.normalize(),len);
+   }
+   if(!renderer.isCPU)renderer.shadowMap.needsUpdate=true;
    sun.color.set([0xffefd6,0xffbb79,0xa6bdea][i]);sun.intensity=[2.84,1.81,.555][i];
    hemi.color.set([0xe0ecff,0xffdac8,0xa2bbed][i]);hemi.groundColor.set([0xf8c7a4,0xe4aba1,0xd89b87][i]);hemi.intensity=[1.09,1.015,.79][i];
    fill.color.set([0xe4f3ff,0xf9d5cf,0xb6c5ee][i]);fill.intensity=[.32,.29,.21][i];
@@ -13003,6 +13425,483 @@ const env32=(()=>{
    rite32.effects(c,w,h,f,t,wisp,halo)
  }
  return {uTime,init,change,get mode(){return mode},get busy(){return !!((people||fx)&&!reduced)},register,blink,sway,paint,sunlight,menu}
+})();
+
+// 小緣. A jointed guide, using a single vertex-coloured mesh per independently posed part.
+// Coordinates in metres. The front of the model points to local −Z.
+const host33=(()=>{
+ const {PI,hypot,cos,sin,atan2,exp}=Math;
+ let actor,waypoint,lastEye,lastHeading,sceneTime=0,travel=0,pace=0,speech=0,side=1,stepTimer=0;
+ function create(){
+   const silk=0xfff6df,skin=0xffbe92,hair=0x342128,ink=0x231825,brown=0x522d2b,rose=0xe8966e,
+     red=0xc33128,crimson=0x8e2422,gilt=0xf2ba5e,light=0xffdf95,linen=0xefd5a0,tea=0xc48852,
+     jade=0x137967,pine=0x105248,mint=0x50ac93,pants=0x344354,shoe=0x804639,trim=0xf3d097;
+   const cloth=new T.MeshLambertMaterial({vertexColors:true});
+   const group=(parent,x=0,y=0,z=0)=>{
+     const a=new T.Group();if(parent)parent.add(a);a.position.set(x,y,z);return a
+   };
+   const root=group(),hip=group(root,0,.873),torso=group(hip),head=group(torso,0,.478),limbs=[];
+   const P=[],C=[],I=[],color=new T.Color();
+   function flush(g){
+     if(!I.length)return;
+     const geo=new T.BufferGeometry();
+     geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+     geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+     geo.setIndex(I.slice());geo.computeVertexNormals();geo.computeBoundingSphere();
+     const m=new T.Mesh(geo,cloth);m.receiveShadow=true;g.add(m);
+     P.length=C.length=I.length=0
+   }
+   // Rings run from hem to collar, with a per-ring centre offset for bent sleeves.
+   function form(c,n,rings){
+     const start=P.length/3;color.setHex(c);
+     for(let j=0;j<rings.length;j++){
+       const [y,rx,rz=rx,x=0,z=0]=rings[j];
+       for(let i=0;i<n;i++){
+         let a=2*PI*i/n,s=start+(j-1)*n+i,t=start+(j-1)*n+(i+1)%n;
+         P.push(x+rx*sin(a),y,z+rz*cos(a));
+         let b=.83+.17*j/(rings.length-1);
+         C.push(color.r*b,color.g*b,color.b*b);
+         if(j)I.push(s,t,s+n,t,t+n,s+n)
+       }
+     }
+     const end=start+(rings.length-1)*n;
+     for(let i=1;i<n-1;i++)I.push(start,start+i+1,start+i,end,end+i,end+i+1);
+   }
+   function drop(c,x,y,z,w,h=w,d=w,n=7){
+     form(c,n,[[y-h,.22*w,.22*d,x,z],[y-h*.53,.83*w,.83*d,x,z],[y+.12*h,w,d,x,z],[y+.72*h,.71*w,.71*d,x,z],[y+h,.18*w,.18*d,x,z]])
+   }
+   // Warm ceramic colours, a low side part, double-looped chignon and jasmine pin.
+   const eyes=group(head,0,.104,-.125),mouth=group(head,0,.044,-.119);
+   function flower(x,y,z,r=1){
+     for(let n=0;n<5;n++)drop(silk,x+.016*r*cos(n*TAU/5),y+.016*r*sin(n*TAU/5),z,.012*r,.011*r,.01*r,5);
+     drop(gilt,x,y,z,.012*r,.012*r,.014*r,6)
+   }
+   form(skin,18,[[-.004,.032,.042,0,-.055],[.015,.066,.063,0,-.05],[.05,.103,.094,0,-.026],[.082,.119,.111,0,-.018],[.126,.123,.124,0,-.008],[.189,.126,.118],[.23,.109,.109],[.276,.06,.077]]);
+   drop(hair,0,.155,.039,.137,.139,.122,14);
+   form(hair,16,[[.182,.127,.13,0,.007],[.204,.136,.14],[.246,.133,.13],[.283,.104,.105],[.304,.05,.062]]);
+   for(let s of [-1,1]){
+     drop(skin,.119*s,.1,.006,.021,.032,.022);
+     drop(rose,.133*s,.099,-.002,.007,.022,.017);
+     form(hair,8,[[.045,.006,.007,.115*s,-.037],[.115,.016,.027,.118*s,-.048],[.164,.022,.04,.111*s,-.056],[.225,.031,.047,.098*s,-.042]]);
+     drop(gilt,.132*s,.069,-.01,.009,.012,.009);
+     drop(mint,.132*s,.052,-.01,.008,.012,.008);
+     form(brown,7,[[.135,.009,.004,.024*s,-.128],[.143,.029,.005,.049*s,-.122],[.148,.018,.004,.054*s,-.119]]);
+     drop(0xee9678,.072*s,.073,-.104,.017,.009,.006,7);
+   }
+   form(skin,9,[[.066,.008,.007,0,-.135],[.073,.013,.012,0,-.137],[.102,.009,.005,0,-.13]]);
+   form(hair,12,[[.158,.018,.015,-.093,-.079],[.179,.047,.03,-.08,-.087],[.208,.074,.035,-.046,-.103],[.235,.075,.036,-.014,-.096],[.27,.048,.041,.008,-.069]]);
+   form(hair,10,[[.147,.013,.015,.102,-.069],[.198,.046,.034,.075,-.088],[.226,.048,.037,.063,-.091],[.257,.03,.03,.044,-.069]]);
+   drop(red,0,.253,.127,.085,.075,.067,12);
+   drop(hair,0,.276,.156,.098,.084,.084,14);
+   drop(brown,-.022,.279,.171,.082,.064,.077,10);
+   drop(hair,.007,.284,.185,.08,.069,.066,10);
+   for(const s of [-1,1]){
+     drop(red,s*.075,.215,.153,.049,.029,.03);
+     form(crimson,6,[[.102,.012,.005,s*.091,.137],[.158,.015,.008,s*.086,.164],[.225,.019,.01,s*.041,.169]])
+   }
+   flower(-.103,.227,.142,1.25);flower(-.132,.198,.029,.81);flower(-.108,.248,-.054);
+   flush(head);
+   for(let s of [-1,1]){
+     drop(0xfff6ed,.047*s,-.002,.006,.021,.014,.007,9);
+     drop(ink,.047*s,0,0,.013,.017,.005,8);
+     drop(brown,.047*s,-.006,-.004,.009,.008,.002,6);
+     drop(silk,.047*s-.003,.004,-.005,.004,.004,.002,6);
+     drop(ink,.05*s,.011,.002,.022,.005,.005,7);
+   }
+   flush(eyes);
+   drop(0x9b3a33,0,0,0,.021,.005,.006,9);
+   for(let s of [-1,1])drop(0xa43a34,s*.019,.003,.001,.006,.003,.004,5);
+   drop(0xe67d6e,0,-.004,-.003,.013,.003,.004,7);
+   flush(mouth);
+   // The waistcoat, folded neckline and the clasp knots are geometry, not a billboard.
+   form(skin,12,[[.39,.058,.053],[.506,.051,.052]]);
+   form(linen,12,[[.314,.152,.096],[.39,.156,.096],[.417,.114,.077],[.432,.072,.066],[.456,.069,.066]]);
+   form(tea,12,[[.445,.071,.068],[.451,.071,.068]]);
+   form(jade,16,[[-.114,.17,.143],[-.086,.178,.145],[.089,.147,.106],[.138,.148,.106],[.252,.166,.127,0,-.008],[.309,.177,.122,0,-.009],[.385,.19,.095],[.406,.151,.087],[.417,.106,.078]]);
+   form(pine,16,[[-.096,.18,.148],[-.07,.18,.144]]);
+   form(gilt,16,[[-.08,.181,.148],[-.072,.181,.148]]);
+   form(pine,7,[[-.1,.017,.006,0,-.137],[.097,.015,.006,0,-.106],[.239,.014,.007,0,-.134],[.317,.015,.005,0,-.133]]);
+   form(linen,6,[[.288,.008,.009,0,-.132],[.368,.044,.01,0,-.107],[.418,.059,.011,0,-.082]]);
+   for(let s of [-1,1]){
+     form(trim,6,[[.283,.006,.005,0,-.138],[.353,.008,.005,.035*s,-.119],[.418,.009,.006,.06*s,-.085]]);
+     form(mint,7,[[.14,.008,.005,.117*s,-.067],[.247,.009,.007,.135*s,-.088],[.355,.012,.009,.143*s,-.07],[.396,.016,.028,.141*s,-.047]]);
+   }
+   for(let i=0;i<4;i++){
+     let z=[-.124,-.113,-.127,-.139][i];
+     drop(gilt,0,.008+i*.08,z,.025,.006,.005,6);
+     drop(light,0,.008+i*.08,z-.005,.009,.009,.006,6)
+   }
+   // Name badge, knot pin and a red lanyard.
+   form(tea,5,[[.241,.047,.009,.087,-.117],[.303,.047,.008,.087,-.117]]);
+   form(silk,5,[[.246,.042,.009,.087,-.123],[.298,.042,.009,.087,-.123]]);
+   drop(jade,.072,.272,-.132,.011,.014,.004);
+   drop(pine,.103,.274,-.132,.012,.004,.003);
+   flower(-.087,.291,-.127,.91);
+   for(let s of [-1,1]){
+     form(red,5,[[.184,.004,.003,-.085+s*.022,-.108],[.243,.006,.005,-.09+s*.013,-.127],[.294,.004,.004,-.087,-.127]]);
+     drop(gilt,-.085+s*.022,.185,-.108,.006,.009,.006)
+   }
+   // The crest on the back is a golden crescent embracing a flower.
+   drop(gilt,0,.243,.119,.078,.075,.012,12);
+   drop(jade,.014,.257,.128,.069,.067,.009,12);
+   flower(.006,.249,.138,1.3);
+   form(pine,9,[[.072,.034,.015,-.109,.085],[.086,.097,.033,-.109,.098],[.16,.096,.033,-.109,.101],[.174,.08,.029,-.109,.093]]);
+   form(tea,9,[[.114,.094,.028,-.109,.111],[.163,.097,.035,-.109,.107]]);
+   drop(gilt,-.109,.123,.139,.012,.012,.005,6);
+   flush(torso);
+   form(pants,10,[[-.11,.13,.074],[-.071,.165,.113],[.036,.146,.086]]);
+   flush(hip);
+   for(let s of [-1,1]){
+     const thigh=group(hip,.086*s),shin=group(thigh,0,-.403),foot=group(shin,0,-.386);
+     form(pants,9,[[-.442,.056,.056],[-.398,.07,.074],[-.257,.073,.078],[-.059,.083,.103],[.005,.078,.091]]);flush(thigh);
+     form(pants,9,[[-.364,.062,.068],[-.339,.073,.067],[-.154,.075,.078,0,.012],[-.046,.071,.071],[.019,.068,.067]]);form(silk,8,[[-.4,.045,.044],[-.359,.045,.043]]);flush(shin);
+     form(shoe,10,[[-.067,.061,.133,0,-.048],[-.044,.065,.136,0,-.049],[-.018,.062,.121,0,-.04],[.019,.051,.066,0,.004]]);
+     form(silk,10,[[-.084,.061,.131,0,-.048],[-.064,.065,.137,0,-.048]]);
+     for(let n=0;n<2;n++)drop(trim,0,-.011-n*.008,-.083-.034*n,.044,.005,.007,5);
+     flush(foot);
+     // Each arm has separate shoulder, elbow and wrist transforms.
+     const arm=group(torso,.175*s,.368),elbow=group(arm,.032*s,-.252),hand=group(elbow,0,-.229);
+     form(linen,10,[[-.282,.052,.052,.032*s],[-.239,.063,.062,.031*s],[-.101,.067,.069,.027*s],[-.013,.065,.077],[.026,.048,.048,-.01*s]]);
+     form(tea,9,[[-.238,.065,.064,.031*s],[-.224,.066,.065,.031*s]]);
+     flush(arm);
+     form(linen,10,[[-.135,.049,.051],[-.084,.062,.067],[-.057,.054,.058],[-.012,.063,.061],[.021,.051,.048]]);
+     form(trim,9,[[-.134,.053,.057],[-.104,.058,.061]]);
+     form(tea,9,[[-.136,.055,.056],[-.13,.055,.056]]);
+     form(skin,10,[[-.243,.027,.027],[-.194,.034,.037],[-.12,.043,.045]]);
+     if(s===1){
+       for(let i=0;i<3;i++)form(i===1?gilt:red,10,[[-.229+i*.009,.035,.037],[-.22+i*.009,.035,.037]]);
+       drop(gilt,.031,-.218,-.017,.009)
+     }
+     flush(elbow);
+     form(skin,9,[[-.09,.021,.039],[-.046,.023,.043],[.009,.024,.026]]);
+     drop(skin,-.011*s,-.051,-.037,.013,.032,.017);
+     for(let j=0;j<4;j++){
+       let len=[.055,.064,.058,.043][j],z=(j-1.5)*.018;
+       form(skin,6,[[-.084-len,.005,.005,-.013*s,z*1.24],[-.069-len,.009,.009,-.008*s,z*1.2],[-.077,.011,.011,0,z]])
+     }
+     flush(hand);
+     limbs.push({thigh,shin,foot,arm,elbow,hand,s})
+   }
+   if(!renderer.isCPU&&shadow){
+     let spot=shadow.clone();spot.visible=true;spot.position.set(0,.033,0);root.add(spot)
+   }
+   root.name='隨行導覽';root.visible=false;scene.add(root);
+   return {root,limbs,hip,torso,head,eyes,mouth}
+ }
+ // Frustum-aware staging. Try the current aisle, then the other side. No figure
+ // in the centre of the visitor's path, behind a wall or in a narrow doorway.
+ function choose(){
+   const eye=camera.position,A=camera.matrixWorld.elements,c=A[0],s=-A[2],x=player.x,z=player.z,
+     behind=(eye.x-x)*s+(eye.z-z)*c,shift=(eye.x-x)*c-(eye.z-z)*s;
+   const reach=clamp(2.29-behind*.47,.92,2.29),spread=camera.aspect>1.18?.505:.594;
+   for(let dir of [side,-side])for(let n of [reach,reach*.69,reach*.43,reach+1.04,-.22]){
+     const depth=behind+n;
+     if(depth<1.27)continue;
+     const half=depth/camera.projectionMatrix.elements[0],
+       preferred=clamp(spread*half,.515,2.17);
+     for(let offset of [preferred,preferred*.75,preferred*1.24]){
+       const lateral=shift+dir*offset;
+       if(Math.abs(lateral)<.465||Math.abs(lateral)>2.82||offset>half*.858||offset<.365||hypot(n,lateral)<.93)continue;
+       const u=x+c*lateral-s*n,v=z-s*lateral-c*n;
+       if(!free(u,v,.356)||!people32.space(u,v)||!clear(x,z,u,v,.21))continue;
+       if(cameraRoom(eye.x,eye.z,eye.y,u-eye.x,v-eye.z,floorHeight(u,v)+1.39-eye.y,1)<.92)continue;
+       side=dir;
+       return {x:u,z:v}
+     }
+   }
+ }
+ function moveHost(dt){
+   const pos=actor.root.position,a=camera.position,A=camera.matrixWorld.elements;
+   stepTimer-=dt;
+   if(!lastEye||stepTimer<0||Math.abs(angle(heading-lastHeading))>.087||dist(player,lastEye)>.074||lastEye.third!==third){
+     lastEye={x:player.x,z:player.z,third};lastHeading=heading;
+     waypoint=choose();stepTimer=waypoint ? .28 : .19
+   }
+   const r=actor.root,atRest=atan2(pos.x-a.x,pos.z-a.z);
+   if(!waypoint){r.visible=false;pace=0;return}
+   const x=waypoint.x,z=waypoint.z,d=dist(waypoint,pos);
+   let yaw,rate=0;
+   if(!r.visible||d>3.2||!clear(pos.x,pos.z,x,z,.301)){
+     pos.set(x,0,z);yaw=speed>.33?heading:atan2(x-a.x,z-a.z);
+     r.rotation.y=yaw;pace=speed
+   }else{
+     const step=Math.min(d,(auto.length?7.63:4.17)*dt,d*(1-exp(-13*dt))+.012);
+     yaw=speed>.23||pace>.41?r.rotation.y:atRest;
+     if(d>.014&&step>0){
+       const walk=atan2(pos.x-x,pos.z-z);
+       pos.x+=(x-pos.x)*step/d;pos.z+=(z-pos.z)*step/d;
+       rate=clamp(step/Math.max(dt*1.26,.001),0,1);
+       if(rate>.18)yaw=walk;
+       travel+=Math.min(.255,step)*TAU/1.31
+     }
+     pace+=(Math.max(rate,speed*.78)-pace)*(1-exp(-dt*12));
+     r.rotation.y+=angle(yaw-r.rotation.y)*(1-exp(-dt*9))
+   }
+   const rx=pos.x-a.x,rz=pos.z-a.z,depth=-(rx*A[8]+rz*A[10]),lat=rx*A[0]+rz*A[2];
+   r.visible=depth>1.07&&dist(pos,player)>.76&&Math.abs(lat)>Math.max(.353,depth*.132/camera.projectionMatrix.elements[0])&&people32.space(pos.x,pos.z);
+   if(!r.visible)return;
+   const floor=floorHeight(pos.x,pos.z);
+   pos.y=floor+.006;
+   if(renderer.isCPU)people32.shadows.push(pos.x,pos.z,floor)
+ }
+ function animate(t){
+   const {hip,limbs,torso,head,eyes,mouth}=actor;
+   const stride=cos(travel)*pace,rest=1-pace,
+     talk=speech*rest,show=talk*(.67+.24*cos(t*2.43)+.09*cos(t*1.33)),
+     breathe=.003*sin(t*2.36);
+   hip.position.y=.863-.037*stride*stride;
+   torso.rotation.set(-.032-.046*pace+.015*show,-.116*stride+.123*side*show,-.023*pace*sin(travel)+.015*show*side);
+   torso.position.y=breathe;
+   head.rotation.set(.036+.041*show*cos(t*4.88)+.013*cos(2*t),.051*sin(t*1.49)-.12*show*side+.079*stride,-.032*show*side);
+   eyes.scale.y=Math.max(.136,Math.min(1,Math.abs(t%3.73-3.6)*8.85));
+   mouth.scale.y=1+talk*(.86+.7*sin(16.79*t)+.33*sin(9.34*t));
+   for(const {s,arm,elbow,hand,thigh,shin,foot} of limbs){
+     // Solve the two-link leg against a planted heel; only the returning foot lifts.
+     const dz=.273*stride*s,lift=.081*Math.max(0,-s*sin(travel))*pace;
+     const dy=hip.position.y-.084-lift;
+     const alpha=atan2(dz,dy),beta=Math.acos(clamp((dy*dy+dz*dz-.403*.403-.386*.386)/(2*.403*.386),-1,1));
+     thigh.rotation.x=alpha+atan2(.386*sin(beta),.403+.386*cos(beta));
+     shin.rotation.x=-beta;foot.rotation.x=-thigh.rotation.x+beta-lift*(1.49+1.22*cos(travel)*s);
+     const presenting=s===side,open=presenting?show:0,fold=presenting?0:rest;
+     arm.rotation.set(-.416*s*stride+.07+.23*open-.096*fold,.126*fold*s,(.144+.93*open)*s,'ZYX');
+     elbow.rotation.set(.266+.14*pace+.443*fold+.282*open,-.27*open*s,(-.065+.725*open-1.34*fold)*s,'ZYX');
+     hand.rotation.set(.081+.27*open,.229*s+1.05*s*open,-.13*open*s)
+   }
+ }
+ function update(dt,enabled,talking){
+   if(!enabled||!camera||!scene||!renderer||ritual||rite32.active||mag>1.02){
+     if(actor)actor.root.visible=false;
+     lastEye=null;waypoint=null;speech=0;return
+   }
+   if(!actor)actor=create();
+   const diff=clamp(dt||.016,.001,.35);
+   if(!reduced)sceneTime+=diff;
+   speech+=((talking?1:0)-speech)*(1-exp(-7*diff));
+   moveHost(diff);
+   if(actor.root.visible)animate(sceneTime)
+ }
+ return {update,get side(){return actor?.root.visible?side:0}}
+})();
+
+// Local, position-aware companion. The tour and all questions remain on this device.
+const guest33=(()=>{
+ const tours={
+ wu:[[0,1,2,8,3,4],'沿紅牆，找一封給月老的信','先從匾額找雙龍，再經正殿、觀音廳到月老祠。','相傳有人把想說的話寫成信，交給拐杖月老。試著在心中寫一句話，想一想自己真正盼望的關係。','https://www.twtainan.net/zh-tw/event/newsdetail/4075/','台南旅遊網'],
+ mazu:[[0,1,2,3,4],'從龍柱走到緣粉月老','從石獅與龍柱之間入殿，在金面媽祖後方找月老。','傳統上，有人向月老請示後求取裝著緣粉和紅線的姻緣袋。「緣粉」與「緣分」念起來很像。','https://www.twtainan.net/zh-tw/event/newsdetail/4075/','台南旅遊網'],
+ guanyin:[[0,1,2],'一座官廳，兩邊天地','先辨認並列的兩座廟，再從觀音佛祖正殿去找闊嘴月老。','看一看月老的耳朵和嘴形。民間把大耳朵聯想到善於聆聽，把闊嘴聯想到能說善道、替人牽線。','https://info.tainan.gov.tw/News_Content.aspx?n=25742&s=8764180','台南市政府'],
+ chongqing:[[0,1,2,4,3],'巷子裡的醋矸','從燕尾山門入寺，先找速報司前的醋矸，再回到月老前。','速報司前有一只醋矸。攪醋矸寄託讓爭執平息的心願。可以在這裡試試虛擬攪動，現場請先詢問寺方。','https://taiwangods.moi.gov.tw/Religious_Culture/html/cultural/3_0011.aspx?i=244','內政部台灣宗教文化地圖'],
+ tucheng:[[0,3,4,5,6,7,8],'從神將廣場到粉紅姻緣殿','越過石橋，走過五王殿和媽祖殿。往後殿右側，尋找姻緣燈牆。','本次走到一樓粉紅姻緣殿。三樓另有月老殿。想求姻緣，可先向媽祖行禮，再依現場指示填寫心願、向月老稟告。','https://travel.udn.com/travel/story/7208/7757092','聯合新聞網'],
+ luermen:[[0,1,6,2,3,4],'穿過回廊，找到文昌殿','看過鹿耳門媽，面對後殿觀音佛祖，往左邊的文昌殿走。','媽祖宮一街這一站，月老在後殿的文昌殿。廟方介紹可先拜媽祖，再向月老祈願。看看月老手邊繫的紅綢。','https://www.luerhmen.org.tw/news_detail.php?item_id=80&topage=1','鹿耳門天后宮'],
+ nankun:[[6,0,1,3,7,4,5],'從五門大牌樓找到一塊玉','穿過五王殿，繞到金錢壁。面向青山寺，往左邊的娘媽殿尋找。','月老右手扶杖，左手拿著婚姻簿。腰間的玉珮讓人想到「金玉良緣」，也寄託對家庭和樂的期盼。','https://sidoli.tw/stories/175','小島裡・地方故事'],
+ lingji:[[0,1,3,4,2],'看兩艘王船，找伍圓的祝福','入正殿先向主神致意，再看兩艘王船，最後回到正殿虎邊。','月老身旁設有伍圓愛心箱。「伍圓」取「有緣」的諧音。想一個你願意幫助的人，讓善意繼續流動。','https://www.tainanoutlook.com/place/ping-ling-ji-dian','台南意向']
+ };
+ const [itinerary,title,lead,ritualNote,url,origin]=tours[site.id],subs={"wu":[["Look above the gate for two dragons around a bead on the green sign.","門の緑の扁額に、宝珠を囲む二匹の龍がいます。","抬頭看，青色的「武廟」匾仔頂懸有兩尾龍咧搶珠。"],["Look down between the steps. A stone dragon reaches through the clouds.","階段の間の石彫りを見てください。雲から龍の爪がのぞいています。","看跤踏枋中央，石龍的跤爪對雲內底伸出來。"],["Guan Yu sits between Zhou Cang and Guan Ping. Notice his long beard.","関羽の長いひげに注目。両脇には周倉と関平が控えています。","關聖帝君的喙鬚真長，兩爿是周倉佮關平。"],["Find the stone incense burner and green window lattice at the shrine entrance.","月老祠の入り口に石の香炉と緑の飾り窓が見えます。","月老祠門口有石香爐，兩爿是青色的花窗。"],["Find the matchmaker’s walking stick and red sash. What would you write to him?","月下老人の杖と赤い帯が目印です。手紙にどんな願いを書きますか。","看月老手中的柺仔佮肩胛的紅帶仔。你想欲寫啥物予月老？"],["Across the road, Guan Yu is holding a book. Compare this pose with the main hall.","道の向こうの関羽は書物を手にしています。正殿の像と比べてみましょう。","路彼爿的關帝君手裡提冊，佮正殿的神像有啥物無仝？"],["The rear courtyard opens onto the hall of Guan Yu’s ancestors.","裏の中庭から、関羽の先祖をまつる三代庁が見えます。","行過後天井，頭前就是三代廳。"],["Look for the three memorial tablets of Guan Yu’s ancestors.","祭壇には関羽の三代の先祖の位牌が並びます。","神龕內底有關帝君三代祖先的牌位。"],["Walk through the octagonal doorway. Look through the wooden lattice for Guanyin.","八角形の門を抜け、木格子越しに観音様を探しましょう。","對八角門行入去，透過木窗仔就看會著觀音佛祖。"],["The sixty Tai Sui deities surround Doumu, the mother of the stars.","斗母元君の両側に六十柱の太歳神が並んでいます。","斗姥元君兩爿，排規陣的就是六十太歲。"],["Through the lattice, look just beyond the incense burner for the fire deity.","木格子越しに、香炉の奥の火の神様を探してみましょう。","對木窗仔看入去，香爐後壁是火德星君。"],["Guan Yu’s horse, Red Hare, stands behind the red arch.","赤い門の奥には関羽の愛馬、赤兎馬がいます。","紅色牌樓後壁的厝仔內，有關帝君的赤兔馬。"],["Turn around and compare the two stairways to the main hall.","振り返ると正殿の左右に階段と脇門が見えます。","越頭看，正殿後壁的兩爿攏有石階仔。"]],"mazu":[["Behind the stone lions, follow the dragons up the columns to the roof.","石獅子の奥の龍柱を下から見上げてみましょう。","石獅仔後壁有龍柱，順紲看朱紅色的門釘。"],["Look at the curling handles on the incense burner and the carvings under the eaves.","香炉の巻き上がった取っ手と、軒下の木彫りに注目です。","天公爐的兩支耳仔向頂捲，簷口閣有雕花。"],["Pearl strands hang from the crown above Mazu’s golden face.","金色のお顔の媽祖様。冠の前には珠のすだれが垂れています。","金面媽祖的頭冠前，有一排一排的珠仔。"],["Mazu’s parents are commemorated in this hall behind the main altar.","正殿の奥にあるこの部屋には、媽祖様のご両親がまつられています。","對正殿行到後壁，遮奉祀媽祖的父母。"],["Here the word for powder sounds like the word for affinity in Taiwanese.","台湾語で粉と縁の音が似ていることから、縁結びの粉が親しまれています。","台語的「緣粉」佮「緣分」音真倚，攏是好意。"],["A round stone well sits near the red garden wall. Its name means dragon’s eye.","庭の赤い壁のそばに、龍の目と呼ばれる丸い石の井戸があります。","花園紅牆邊彼口圓圓的石井，號做龍目井。"]],"guanyin":[["Two temples share this frontage. The reception hall is in the middle.","左右の二つの寺廟の間に、来賓を迎えた官庁があります。","大觀音亭佮興濟宮倚做伙，中間是官廳。"],["Look beside Guanyin for the eighteen arhats seated on rocky slopes.","観音様の両脇、岩山の上に並ぶ十八羅漢を探しましょう。","觀音佛祖兩爿的假山仔頂懸，坐著十八羅漢。"],["The matchmaker has a broad mouth and large ears. Listen as well as you speak.","大きな口と耳が特徴の月下老人。話すことと聞くこと、どちらも大切ですね。","月老的喙闊，耳仔嘛大。咱會曉講，嘛愛會曉聽。"],["Across the courtyard, the three Buddhas sit in the rear hall.","中庭を抜けると、後殿に三尊の仏様が並びます。","行過天井，後殿有供奉三寶佛。"],["This hall between the temples once welcomed visiting officials.","二つの寺廟の間にあるこの部屋は、かつて役人の控え室でした。","這間官廳是早前官員歇睏、換衫的所在。"],["Xingji Temple honors Baosheng Dadi, a deity of healing.","興済宮には医学の神様、保生大帝がまつられています。","興濟宮奉祀保生大帝，咱嘛叫伊大道公。"]],"chongqing":[["Two tiers of curved roof ridges rise above this terrazzo gate.","人造石の山門を見上げると、反り上がる二重の棟が見えます。","磨石仔的山門頂懸，有兩層燕尾脊。"],["Look up at the vertical temple sign and the lattice panels on either side.","縦長の扁額と両脇の透かし模様をご覧ください。","抬頭看「重慶寺」的直匾，兩爿有花格仔。"],["The worship pavilion opens straight into the main hall of Guanyin.","拝亭と正殿はひと続きで、その奥に観音様がいます。","拜亭佮正殿連做伙，內底奉祀觀音佛祖。"],["Look for a black official’s hat, a white beard and red silk on the matchmaker.","黒い帽子、白いひげ、赤い絹が月下老人の目印です。","月老戴烏色的官帽，留白喙鬚，身軀有紅綢。"],["Look in front of the divine messenger for the vinegar jar, a symbol of reconciliation.","速報司の前にある酢がめは、仲直りの願いを託すものです。","速報司頭前有醋矸，寄望逐家冤家了後會當和好。"]],"tucheng":[["Look left for the red guardian of hearing and right for the green guardian of sight.","左の赤い顔が順風耳、右の緑の顔が千里眼です。","倒爿紅面的是順風耳，正爿青面的是千里眼。"],["The red guardian raises his right hand to his ear and holds an axe in his left.","赤い順風耳は右手を耳に当て、左手に大きな斧を持っています。","順風耳正手囥佇耳仔邊，倒手提大斧頭。"],["The green guardian shades his eyes with one hand and holds a spear in the other.","緑の千里眼は左手を額にかざし、右手に槍を持っています。","千里眼倒手遮目眉，正手提長槍。"],["Pass between the stone lions to reach the hall of the Five Royal Lords.","石獅子の間の階段を上ると、五王殿に着きます。","對石獅仔中間行入去，就到五王殿。"],["Look up between the red columns at the ornate ceiling.","赤い柱の間から、天井の精巧な飾りを見上げてください。","紅柱仔中央抬頭看，頂懸有真幼路的藻井。"],["Layers of carved wooden brackets frame Mazu’s shrine.","媽祖様の祭壇を囲む、何層にも重なる木組みをご覧ください。","媽祖的神龕頂懸，有一層閣一層的斗栱。"],["Facing the rear hall, turn right and follow the pink banners on the ground floor.","後殿に向かって右へ。一階のピンクの布が目印です。","面向後殿，向正爿行，去揣一樓粉紅色的布條。"],["Look between the red columns for the changing colors of the matchmaking lamps.","朱色の柱の間で、縁結びの灯りが色を変えます。","紅柱仔中間的姻緣燈，一直咧換色。"],["This is the pink ground-floor shrine. Two young attendants stand by the matchmaker.","ここは一階のピンクの姻縁殿です。月下老人の両脇には二人の童子がいます。","這是一樓的姻緣殿，月老兩爿有兩个囡仔。"]],"luermen":[["Red flagpoles frame the three-tiered temple gate.","赤い旗ざおの間から、三層の屋根を見上げましょう。","兩枝紅旗杆中央，看會著三層的廟門。"],["Look for the round doorways on both sides of the entrance hall.","三川殿の両側には丸い入り口があります。","三川殿兩爿攏有圓圓的門。"],["Look beside Mazu for her two attendants.","媽祖様の両脇に控える二人の侍女を探しましょう。","媽祖的兩爿，攏有一位宮娥。"],["Facing Guanyin, turn left toward Wenchang Hall.","観音様に向かって左へ進むと文昌殿があります。","面向觀音佛祖，向倒爿行就會到文昌殿。"],["Look to the left of Wenchang for the matchmaker with a staff and red silk.","文昌帝君に向かって左、杖と赤い絹が月下老人の目印です。","面向文昌帝君，倒爿提柺仔、繫紅綢的就是月老公。"],["Look for the painted hull and raised bow of Mazu’s boat.","媽祖船の船体の絵と、反り上がった船首にご注目ください。","看媽祖船兩爿的彩繪，船頭嘛翹懸懸。"],["Lanterns line the corridor that leads up nine steps to the main hall.","提灯が並ぶ回廊を抜け、九段の階段を上がると正殿です。","燈籠跤的走廊通到正殿，數看覓有幾階。"]],"nankun":[["Read the vertical plaque in the middle of the archway.","鳥居のような門の中央にある、縦長の扁額をご覧ください。","看牌樓中央的直匾，頂懸寫南鯤鯓代天府。"],["Look for the Eight Immortals carved near the base of the dragon columns.","龍柱の下の方に彫られた八仙を探してみましょう。","龍柱的下跤有八仙，揣看覓。"],["The painted door guardians are framed by carved stone stories.","門神の絵の両側に、物語を彫った石の装飾があります。","門神彩繪兩爿，石雕內底攏有故事。"],["The main hall honors five Royal Lords. Look above the shrine for a plaque.","正殿は五府千歳をまつっています。祭壇の上の扁額にもご注目ください。","正殿奉祀五府千歲，抬頭來看神龕頂懸的匾仔。"],["Facing Guanyin in the rear hall, look left for the hall of the mother goddess.","後殿の観音様に向かって左側に娘媽殿があります。","面向青山寺的觀音佛祖，倒爿就是娘媽殿。"],["A jade pendant, a staff and a marriage book distinguish this matchmaker.","月下老人の腰の玉飾り、杖と縁結びの帳面を探してみてください。","月老有柺仔佮姻緣簿，腰仔閣有一塊玉珮。"],["Count the five openings framed by twelve red columns.","十二本の赤い柱が支える五つの門を数えてみましょう。","十二支紅柱仔撐起五个門，做伙來數。"],["Behind the hall, the stones form patterns like old round coins.","五王殿の裏に、昔の丸い銭をかたどった石の壁があります。","五王殿後壁的石頭排甲親像古早的錢仔。"]],"lingji":[["Look up for the figures on the green roof and down for the octagonal doorway.","緑の屋根の人形と、その下の八角形の門を見てください。","頂懸青色的瓦有剪黏，下面是八角門。"],["Two dragon columns tied with red silk frame the shrine.","赤い布を結んだ二本の龍柱が祭壇を囲みます。","兩支石龍柱仔攏縛紅綵，神龕頂懸有金色的繡幔。"],["Find the five-dollar box by the matchmaker. In Taiwanese, five dollars sounds like a fortunate connection.","月下老人のそばの五元の箱。台湾語では五元とご縁の音が似ています。","月老身軀邊有伍圓愛心箱，五箍銀，祝你有緣。"],["Look for the thatched shelter on the first ceremonial boat.","一隻目の王船には、かやぶきの小屋があります。","薛金海號的船中央有草仔搭的船篷。"],["The tall sail sets this second ceremonial boat apart.","もう一隻の王船の目印は、高い帆です。","通恩號的船帆懸懸，佮另外一隻船無仝。"]]}[site.id];
+ const button=$('with33'),card=$('card33'),prefs=['國語','English','日本語','台語'],tag=['zh-TW','en-US','ja-JP','nan-TW'];
+ let enabled=false,idx=0,current=-1,seen=null,narrator=null,last=-5,collapsed=false,muted=readLocal('read33','on')==='off',lang=clamp(+readLocal('talk33','0')||0,0,3)|0;
+ const clip=(a,n=lang)=>n?(subs[spots.indexOf(a)]?.[n-1]||a.info):a.info;
+ const source=()=>'<small class="source33">故事參考　'+outside(url,origin)+(site.id==='tucheng'?'　'+outside('https://www.luermen.org.tw/?act=menuinfo&ml_id=20231218006','廟方介紹'):'')+'</small>';
+ const face='<svg class="hostPortrait33" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#f7d99b"/><path fill="#164d4a" d="M10 80Q13 58 40 58T70 80"/><circle cx="53" cy="15" r="12" fill="#321d1d"/><path d="M19 44Q12 10 39 10Q66 8 61 44L56 54L24 53Z" fill="#332321"/><path fill="#f3bb90" d="M33 52V63L40 73L47 63V52Z"/><path fill="#ffdab2" d="M20 35Q15 34 19 43L23 45Q25 56 40 59Q56 56 57 45Q65 39 59 34Q52 32 48 22Q37 33 20 35"/><path fill="none" stroke="#482525" stroke-linecap="round" stroke-width="2.2" d="M27 39Q30 35 33 39M47 39Q50 35 53 39"/><path fill="#bc493b" d="M34 47Q40 50 46 47Q40 56 34 47"/><path fill="none" stroke="#feeeca" stroke-width="3" d="M27 61L40 74L52 61"/><path fill="none" stroke="#ee6146" stroke-width="2" d="M56 68L55 80M56 68L61 79"/><circle cx="56" cy="68" r="3" fill="#ffe2aa"/><circle cx="58" cy="23" r="5" fill="#bb4537"/><circle cx="58" cy="23" r="2" fill="#ffedc6"/></svg>';
+ function silence(){
+   if(narrator){narrator=null;window.speechSynthesis?.cancel()}
+   if($('sound33')){$('sound33').setAttribute('aria-pressed','false');$('sound33').textContent='朗讀'}
+ }
+ function speak(str){
+   silence();if(!enabled||document.hidden)return;
+   const msg=$('msg33'),failed=()=>{if(msg)msg.textContent=lang===3?'這台裝置沒有台語語音，已顯示台語字幕。':'裝置無此語音，請閱讀字幕。'};
+   const synth=window.speechSynthesis;
+   if(!synth||!window.SpeechSynthesisUtterance)return failed();
+   const voices=synth.getVoices(),langs=tag[lang].split('-')[0],s=voices.find(v=>v.lang.toLowerCase()===tag[lang].toLowerCase())||voices.find(v=>lang===3?/^(nan|zh-min-nan|zh-hokkien)(-|_|$)/i.test(v.lang):v.lang.toLowerCase().startsWith(langs));
+   if(!s&&(lang===3||voices.length))return failed();
+   if(msg)msg.textContent='';const u=new SpeechSynthesisUtterance(str);u.lang=s?.lang||tag[lang];if(s)u.voice=s;u.rate=.96;
+   narrator=u;last=performance.now();
+   const control=$('sound33');if(control){control.textContent='停止';control.setAttribute('aria-pressed','true')}
+   u.onend=u.onerror=e=>{if(narrator!==u)return;narrator=null;if(control){control.textContent='朗讀';control.setAttribute('aria-pressed','false')}if(e.error)failed()};
+   try{synth.speak(u)}catch{silence();failed()}
+ }
+ function hide(){silence();card.hidden=true;seen=null}
+ function done(){
+   hide();manual();enabled=false;current=-1;button.setAttribute('aria-pressed','false');$('stage').classList?.remove('guest33');changed=true
+ }
+ 
+ function go(n){
+   $('panel').close();$('inset').hidden=true;hide();enabled=true;idx=n;collapsed=false;current=-1;
+   $('stage').classList.add('guest33');button.setAttribute('aria-pressed','true');
+   let a=spots[itinerary[idx]];manual();
+   if(dist(player,a)<.38){view(false);alignTo=a;heading=player.yaw=a.heading;pitch=lookPitch(a)}
+   else follow(a);
+   changed=true
+ }
+ function show(a){
+   hide();seen=a;current=spots.indexOf(a);let k=itinerary.indexOf(current);
+   if(k>=0)idx=k;
+   const n=k<0?idx:Math.min(itinerary.length-1,idx+1),target=spots[itinerary[n]],hasPhoto=views?.some(v=>v[0]===current);
+   card.innerHTML='<div class="th33"><button id="ask33" aria-label="問小緣">'+face+'問小緣</button><button id="info33" aria-label="閱讀本站導覽">' +(k>=0?(k+1)+' / '+itinerary.length+'　':'')+a.name+'</button><button id="fold33" aria-label="收合講解">⌄</button></div><div class="body33"><p id="words33" lang="'+tag[lang]+'"></p><small id="msg33"></small><div class="links33"><button id="sound33" aria-pressed="false">朗讀</button>'+(hasPhoto?'<button id="see33">實景比對</button>':'')+'<button id="next33">'+(a.moon?'參拜月老':(k<0?'回路線':'下一站')+' →')+'</button></div></div>';
+   $('words33').textContent=clip(a);
+   card.hidden=false;card.dataset.fold=collapsed?'1':'0';$('fold33').textContent=collapsed?'⌃':'⌄';$('fold33').setAttribute('aria-label',collapsed?'展開講解':'收合講解');
+   $('fold33').onclick=()=>{collapsed=!collapsed;card.dataset.fold=collapsed?'1':'0';$('fold33').textContent=collapsed?'⌃':'⌄';$('fold33').setAttribute('aria-label',collapsed?'展開講解':'收合講解')};
+   $('sound33').onclick=()=>{if(narrator)silence();else speak(clip(a))};
+   $('info33').onclick=()=>readSpot(a);$('ask33').onclick=()=>ask(a);
+   if(hasPhoto)$('see33').onclick=()=>{silence();compareSpot33(a)};
+   $('next33').onclick=()=>{silence();if(a.moon)return readSpot(a);go(n)};
+   if(!muted&&!collapsed)speak(clip(a))
+ }
+ function init(){
+   if(!button?.addEventListener||!$('stage').classList)return;
+   window.speechSynthesis?.getVoices?.();button.onclick=menu;document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()});
+   window.addEventListener('pagehide',silence);
+   if(params.get('guide')==='1')menu()
+ }
+ function update(dt){
+   if(!enabled&&!button?.dataset?.used)return;
+   if(!enabled){host33.update(dt,false,false);delete button.dataset.used;return}
+   button.dataset.used='1';
+   const active=!rite32.active&&!ritual&&mag===1&&$('inset').hidden&&!$('panel').open&&!$('realDialog').open;
+   const a=active&&!auto.length&&speed<.28?nearby:null;
+   if(narrator&&performance.now()-last>33000)silence();
+   if(!a&&seen){hide();current=-1}
+   if(a&&a!==seen){show(a)}
+   host33.update(dt,active,!!narrator||!!a&&!collapsed);
+   const side=String(host33.side);
+   if(a&&card.dataset.side!==side)card.dataset.side=side
+ }
+ function ask(a=nearby){
+   silence();
+   const onReply=(q,c)=>{
+     if(c!==site||temples.some(t=>t!==site&&q.includes(t.name)))return null;
+     let ref=null;
+     if(/這裡|這一站|這個地方|我在哪|眼前|這一間|這邊/.test(q)&&!(/月老|地址|怎麼走/.test(q)))ref=a;
+     if(/怎麼拜|如何拜|參拜方式|怎麼求|怎麼參拜|如何參拜/.test(q))return {kind:'walk',t:site,answer:ritualNote+' 到廟參拜，請以現場說明為準。'};
+     if(/月老.*(在哪|哪裡|怎麼走|位置)|怎麼.*(找|去).*月老/.test(q))ref=spots.find(v=>v.moon);
+     if(/千里眼|順風耳/.test(q)&&site.id==='tucheng'&&/(怎麼分|什麼不同|差別)/.test(q))return null;
+     if(!ref&&/交通|幾點|開門|實地|開放|怎麼玩|時[間段]|姻緣護照|集章|手機|操作|線上|景點推薦/.test(q))return null;
+     if(!ref){
+       let best=0;const stripped=q.replace(/請問|這裡|那裡|特色|什麼|怎麼|我要|為何|可以|看到|在哪|哪裡|參觀|地方|如何|想看|尋找|走到|帶我|有沒有|[？?，。 ]/g,'');
+       const keywords=new Set();for(let l=2;l<=Math.min(stripped.length,6);l++)for(let i=0;i+l<=stripped.length;i++)keywords.add(stripped.slice(i,i+l));
+       for(let p of spots){
+          let score=0;for(let term of keywords)if(p.name.includes(term)||p.info.includes(term))score+=term.length**2*(p.name.includes(term)?5:1);
+          if(score>best){ref=p;best=score}
+       }
+     }
+     return ref?{kind:'stop',t:site,localSpot:ref,answer:ref.name+'。'+ref.info+(ref.moon?' '+site.visit:'')}:null
+   };
+   const showAsk=(q='',reply=null)=>{
+      encounter(site,openPane,p=>{if(p){$('panel').close();follow(p)}else go(itinerary.length-1)},onReply).ask(q,reply);
+      if(a){
+        const e=document.createElement('div');e.className='chips';e.innerHTML='<button id="here33">這一站有什麼特色？</button><button id="custom33">這間廟怎麼拜？</button>';
+        $('askForm').after(e);
+        for(let b of e.children)b.onclick=()=>{const words=b.textContent;showAsk(words,onReply(words,site))}
+      }
+   };
+   showAsk()
+ }
+ function menu(){
+   silence();if(!enabled){let i=nearby?itinerary.indexOf(spots.indexOf(nearby)):-1;idx=i<0?0:i}
+   const chosen=idx;
+   openPane('小緣陪走','<section class="welcome33"><div class="leader33">'+face+'<div><small>'+site.name+'　·　'+itinerary.length+' 站</small><h3>'+title+'</h3></div></div><p>'+lead+'</p><div class="chips33"><span>選擇出發點</span>'+itinerary.map((j,i)=>'<button data-stay="'+i+'" aria-pressed="'+(chosen===i)+'">'+(i+1)+' '+spots[j].name+'</button>').join('')+'</div><div class="pref33"><label>導覽語言<select id="sel33" aria-label="陪走語言">'+prefs.map((p,i)=>'<option value="'+i+'" '+(lang===i?'selected':'')+'>'+p+'</option>').join('')+'</select></label><button id="audio33" aria-pressed="'+!muted+'">'+(muted?'只看字幕':'到站朗讀')+'</button></div><small id="voiceHint33">語音依裝置提供，無對應語音時顯示字幕。</small><button class="action" id="start33">'+(enabled?'繼續':'開始')+'陪走　→</button><div class="row"><button id="qa33">問小緣</button><button id="prepare33">準備參拜</button>'+(enabled?'<button id="end33">結束陪走</button>':'')+'</div><details><summary>月老故事與參拜提醒</summary><p>'+ritualNote+'</p>'+source()+'</details></section>');
+   const btns=$('article').querySelectorAll('[data-stay]');
+   let choice=chosen;
+   btns.forEach(b=>b.onclick=()=>{choice=+b.dataset.stay;btns.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));$('start33').textContent='走到'+spots[itinerary[choice]].name+'　→'});
+   $('sel33').onchange=e=>{lang=+e.target.value;setLocal('talk33',String(lang));$('voiceHint33').textContent=lang===3?'台語使用裝置的台語語音。若未安裝，請看台語字幕。':'語音依裝置提供，無對應語音時顯示字幕。'};
+   $('audio33').onclick=()=>{muted=!muted;setLocal('read33',muted?'off':'on');$('audio33').setAttribute('aria-pressed',String(!muted));$('audio33').textContent=muted?'只看字幕':'到站朗讀'};
+   $('qa33').onclick=()=>ask();$('start33').onclick=()=>go(choice);
+   $('prepare33').onclick=()=>devotion33.prepare();
+   if(enabled)$('end33').onclick=()=>{done();$('panel').close();notify('已結束陪走，可繼續自由漫遊。')}
+ }
+ return{menu,ask,init,update,go,silence,clip,source,ritualNote,get speaking(){return !!narrator},get on(){return enabled},get last(){return itinerary.length-1}}
+})();
+
+// Each object is a virtual interpretation of a local custom, not a prescription for visiting the temple.
+const devotion33=(()=>{
+ const fields={
+   wu:['給月老的信','把信投入信箱','信已放進虛擬信箱。','想一句最想對月老說的話，把它留在心中。'],
+   mazu:['一袋緣粉','收好緣粉與紅線','紅線和緣粉都收進了姻緣袋。','想想這段緣分裡，有什麼值得你珍惜。'],
+   guanyin:['闊嘴月老的悄悄話','送出一句問候','一句問候，也可以是緣分的開始。','在心裡練習一句向人打招呼的話，再點一下說話的花瓣。'],
+   chongqing:['攪動一只醋矸','輕輕攪動醋矸','漣漪漸漸平靜，給彼此一點時間。','試著把一件爭執放進醋矸，想一想下次會怎麼說。'],
+   tucheng:['點亮姻緣燈','點亮這盞燈','祝福已在燈牆上亮起。','默念希望遇見怎樣的緣分，再輕點中間的燈。'],
+   luermen:['留一截紅線','把紅線拉出一小截','一小截線頭，象徵等待一場相遇。','看看文昌殿月老的紅線。幫這只姻緣袋留一小截線頭吧。'],
+   nankun:['金玉良緣','繫好玉珮','玉珮和紅繩結在一起了。','想一個可以跟家人或伴侶一起完成的小約定。'],
+   lingji:['伍圓有緣','投入虛擬伍圓','送出一份善意，沒有實際扣款。','想起一位曾經幫助你的人。把這枚象徵感謝的伍圓放入愛心箱。']
+ }[site.id];
+ let received=false,paper=false,silent=false;
+ const [name,action,result,thought]=fields;
+ const gold='#ffdb89',red='#bb372e';
+ const p=(d,f='none',s='none',w=2)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+ const ring=(x,y,r,f,s='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'"/>';
+ const rect=(x,y,w,h,r,f,s='none',sw=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+sw+'"/>';
+ const txt=(x,y,text,n,c)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="serif" font-size="'+n+'" font-weight="bold" fill="'+c+'">'+text+'</text>';
+ const anim=(kind,c)=>'<g class="move33 '+kind+'">'+c+'</g>';
+ const sprig=(x,y,n=1,c='#f5968c')=>'<g transform="translate('+x+' '+y+') scale('+n+')">'+Array.from({length:5},(_,i)=>'<g transform="rotate('+i*72+')">'+ring(0,-5,4.2,c)+'</g>').join('')+ring(0,0,2.6,gold)+'</g>';
+ const defs='<defs><linearGradient id="lac33" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#e96545"/><stop offset=".35" stop-color="#be432b"/><stop offset="1" stop-color="#702217"/></linearGradient><linearGradient id="gilt33" x2=".7" y2="1"><stop stop-color="#ffcf6a"/><stop offset=".34" stop-color="#ffedb6"/><stop offset=".6" stop-color="#eab860"/><stop offset="1" stop-color="#cc8430"/></linearGradient><radialGradient id="fire33"><stop stop-color="#fff9d5"/><stop offset=".6" stop-color="#ffd76d"/><stop offset="1" stop-color="#df642d" stop-opacity="0"/></radialGradient></defs>';
+ const lacquer='url(#lac33)',brass='url(#gilt33)';
+ function emblem(){
+  const thread=p('M112 101C128 86 173 122 190 95S159 77 173 92S211 95 205 76', 'none','#ff8b58',3);
+  const box=rect(85,80,130,74,9,lacquer,gold,1.8)+rect(92,86,116,62,5,'none','#eaac60')+rect(80,70,140,16,5,brass)+rect(102,73,96,6,3,'#531824')+sprig(106,112,.8)+sprig(194,112,.8);
+  const pouch=p('M106 57Q93 44 117 41Q142 34 157 43Q194 31 195 54L185 68Q224 131 186 148Q149 163 111 148Q75 132 114 68Z',lacquer,gold,2)+p('M108 68Q149 78 193 68M112 74Q152 79 189 74','none',gold,3)+p('M108 110L150 82L192 110L150 142Z','#b43427',gold,1)+txt(150,120,'緣',25,gold);
+  switch(site.id){
+   case 'wu':return box+txt(150,124,'月老',20,gold)+anim('insert33',rect(113,17,74,45,2,'#fff4d2',gold)+p('M113 60L150 31L187 60M113 18L150 48L187 18','#ffefca','#d49451',1.4)+ring(150,43,6,red));
+   case 'mazu':return anim('powder33',ring(150,32,22,brass)+ring(150,32,18,'#fce5d4')+sprig(150,31,1)+p('M112 24Q82 34 99 60Q113 70 118 46T145 59','none','#fc7059',3))+pouch+anim('flare33',thread);
+   case 'guanyin':return anim('voice33',p('M92 36H204Q222 36 222 58V87Q222 105 203 105H146L121 124L124 105H92Q76 105 76 87V55Q76 36 92 36Z','#f4d697',gold,2)+txt(150,80,'你好',28,'#78251b'))+sprig(85,42,.93,'#df6c5a')+sprig(207,116,1.7)+sprig(187,136,.9,'#fff0cf')+anim('flare33',sprig(67,95,1.4)+sprig(230,46,1.3,'#fff0cc'));
+   case 'chongqing':return p('M108 58Q73 77 96 128Q106 154 150 154Q195 154 204 128Q227 77 192 58Z',lacquer,'#e9a468')+p('M98 85Q150 101 202 85M104 131Q150 143 196 131','none','#efac61',2)+txt(150,121,'醋',23,gold)+'<ellipse cx="150" cy="58" rx="48" ry="14" fill="#481e22" stroke="#df9e5a" stroke-width="6"/>'+anim('stir33',p('M150 61L178 12','none','#bc6e3b',8)+p('M149 59L176 12','none','#ffdaa0',2))+anim('ripples33',p('M117 60C117 48 183 48 183 59S125 68 135 57','none','#f1c478',1.4));
+   case 'tucheng':{
+    const lamp=(cx,cy,k,c)=>'<g transform="translate('+cx+' '+cy+') scale('+k+')">'+rect(-6,-47,12,92,1,brass)+rect(-12,28,24,10,2,brass)+rect(-12,-36,24,10,2,brass)+rect(-27,-29,54,58,22,c,'#ffd389',1.8)+p('M-11 -27Q-30 0 -11 27M10 -27Q30 0 10 27','none','#ffc593',1.8)+'</g>';
+    return [50,92,208,250].map((x,i)=>[33,88,143].map((y,j)=>lamp(x,y,.57,(i+j)%3?'#b74250':'#d97a77')).join('')).join('')+lamp(150,87,1.8,'#ab3b55')+anim('flare33',ring(150,87,80,'url(#fire33)'))+txt(150,97,'緣',28,gold)
+   }
+   case 'luermen':return anim('pull33',p('M158 64C156 7 238 24 221 76S264 90 246 53','none','#ff7562',4)+ring(246,53,5,'#ffb459'))+pouch+sprig(103,138,.9,'#fff1c0');
+   case 'nankun':return p('M108 0Q115 30 150 55Q185 33 192 0','none','#f76c4f',5)+ring(150,100,43,'none','#83ceb5',21)+ring(150,100,53,'none','#ceebbc',1.6)+p('M103 102Q104 142 146 145','none','#bbf0cd',3)+anim('tie33',p('M150 75C184 25 113 21 148 75Q168 60 185 65Q209 51 183 43Q164 34 150 59C136 22 87 49 117 62Q138 67 150 59M150 59L122 91M150 59L167 92','none','#ff7051',4)+ring(150,58,5,gold));
+   case 'lingji':return box+txt(150,124,'有緣',20,gold)+anim('insert33',ring(150,36,24,brass,'#ffdc89',2)+ring(150,36,20,'none','#b17735',1.2)+txt(150,44,'伍',23,'#85411c'))
+  }
+ }
+ function art(){
+  return '<svg viewBox="0 0 300 172" class="ink33" aria-hidden="true">'+defs+'<g opacity=".2">'+[68,74,80].map(r=>ring(150,86,r,'none',gold)).join('')+'</g>'+p('M0 143Q30 101 81 158M232 147Q281 135 300 97','none','#dfab63',1.4)+sprig(32,125,.66)+sprig(48,135,1.17,'#ffdcae')+sprig(274,128,.83)+emblem()+'</svg>'
+ }
+ function prepare(){
+   openPane('準備參拜','<section class="heart33"><p>'+site.visit+'</p><div class="basket33">'+
+   '<button id="scent33" aria-pressed="'+!silent+'"><svg viewBox="0 0 100 78" aria-hidden="true">'+p('M51 68L42 15','none','#eaad59',4)+p('M51 68L47 46','none','#a93328',4)+p('M42 15Q48 10 43 6','none','#d08454',1.5)+p('M22 46H78Q74 75 50 75T22 46Z','#b16430','#92502c')+rect(19,43,62,6,3,'#eec176')+ring(50,59,6,gold)+'</svg><b>一炷清香</b></button>'+
+   '<button id="paper33" aria-pressed="'+paper+'"><svg viewBox="0 0 100 78" aria-hidden="true">'+[0,-4,-8,-12].map(k=>'<g transform="translate(0 '+k+') rotate(-12 50 40)">'+rect(24,26,54,46,2,'#e5b24e','#a76927')+rect(32,31,38,36,1,'#ffe190','#d58d3a')+rect(37,36,28,26,2,'#fff0b2')+txt(51,55,'福',15,'#b4382d')+'</g>').join('')+'</svg><b>虛擬金紙</b></button></div><p id="choice33" aria-live="polite"></p><button class="action" id="set33">收好供物，跟著小緣走</button><button class="next" id="quiet33">選擇徒手行禮</button><p class="note">這是線上體驗，沒有購買、燒化或捐款。各廟供香及金紙規範不同，實地請依廟方公告。</p></section>');
+   function paint(){
+     $('scent33').setAttribute('aria-pressed',String(!silent));$('paper33').setAttribute('aria-pressed',String(paper));
+     $('choice33').textContent=(!silent?'持香參拜':'徒手行禮')+(paper?'　＋　虛擬金紙':'')+'　·　點圖可調整';
+     $('set33').textContent=nearby?.moon?'準備好，向月老行禮　→':(silent&&!paper?'跟著小緣走':'收好供物，跟著小緣走')+'　→';
+   }
+   paint();
+   $('scent33').onclick=()=>{silent=!silent;paint()};$('paper33').onclick=()=>{paper=!paper;paint()};
+   function depart(){received=true;if(nearby?.moon)return custom(nearby);guest33.go(0)}
+   $('set33').onclick=depart;$('quiet33').onclick=()=>{silent=true;paper=false;depart()}
+ }
+ function custom(a){
+   openPane(name,'<section class="heart33"><p>'+guest33.ritualNote+'</p><button id="symbol33" aria-label="'+action+'">'+art()+'<b>'+action+'　›</b></button><p id="bless33" aria-live="polite">'+thought+'</p><button class="action" id="offerNext33">'+(received&&silent?'向月老行禮':'點香行禮')+'　→</button><div class="row"><button id="alt33">'+(received&&silent?'改用一炷香':'徒手行禮')+'</button><button id="skip33">直接擲筊</button></div><small class="source33">線上民俗體驗，請依現場指引參拜。</small>'+guest33.source()+'</section>');
+   $('symbol33').onclick=()=>{
+     sound32.wood();const b=$('symbol33');b.classList.remove('sent33');void b.offsetWidth;b.classList.add('sent33');b.querySelector('b').textContent='再試一次　↻';$('bless33').textContent=result;
+   };
+   $('offerNext33').onclick=()=>rite32.startAt(a,received&&silent,received&&paper);
+   $('alt33').onclick=()=>rite32.startAt(a,!(received&&silent),received&&paper);
+   $('skip33').onclick=finishRite
+ }
+ function atMoon(s){
+   $('article').querySelector('.callout').insertAdjacentHTML('beforebegin','<button id="offer33" class="action">'+name+'　→</button>');
+   $('offer33').onclick=()=>custom(s);
+   $('bond').className='next';
+   if(received)$('pray').textContent='第一人稱參拜・'+(silent?'徒手行禮':'點香行禮')+(paper?'與供紙':'');
+   $('article').insertAdjacentHTML('beforeend','<button class="next" id="pre33">準備香與金紙</button>');
+   $('pre33').onclick=prepare;
+ }
+ function atToss(){
+   $('toss').insertAdjacentHTML('afterend','<button id="lot33" class="next">抽一支姻緣籤　→</button>');
+   $('lot33').onclick=()=>games().lot()
+ }
+ function games(){
+   let obj=encounter(site,openPane,null,null,k=>{
+     if(k==='lot'){
+        $('more').insertAdjacentHTML('beforebegin','<button class="next go33" id="line33">收下數位紅線　→</button>');
+        $('line33').onclick=()=>obj.thread(site)
+     }
+     if(['wall','thread','lot','games'].includes(k)){
+       $('article').insertAdjacentHTML('beforeend','<button id="conclude33" class="next">'+(stamped(site)?'查看印章':'完成參拜，收下印章')+'</button>');
+       $('conclude33').onclick=stampNow
+     }
+   });return obj
+ }
+ return {prepare,custom,atMoon,atToss,games,direct:s=>rite32.startAt(s,received&&silent,received&&paper)}
 })();
 
 document.title=site.name+'｜月下良緣';$('building').textContent=site.full||site.name;
