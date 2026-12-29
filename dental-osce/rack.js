@@ -56,5 +56,5 @@ export function rackOn(parent){
   else action('grab')
   return true
  }
- return {update,pick}
+ return {update,pick,distance(ray){return ray.intersectObject(face,false)[0]?.distance}}
 }

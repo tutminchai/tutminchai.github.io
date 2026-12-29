@@ -1,4 +1,4 @@
-import {rackOn} from './rack.js'
+import {rackOn} from './rack.js?v=33'
 import * as T from './vendor/three.module.js'
 import {makePatient} from './patient.js'
 import {makeJawSpace} from './jaw-space.js'
@@ -50,22 +50,40 @@ export async function buildRoom(scene){
  jaw.root.visible=false;jaw.root.position.set(.435,1.361,-2.105);jaw.root.rotation.y=1.47
  // The enlarged teaching monitor sits directly in front of the desk display.
  const study=new T.Group();study.position.set(-.205,1.37,-.40);study.rotation.y=2.709
- const screen=panel(.782,.428,xray);screen.position.y=.09
+ // Preserve the original slide for review. Only the film is selectable.
+ const film=xray.clone()
+ film.repeat.set(180/1024,238/560)
+ film.offset.set(343/1024,1-421/560);film.needsUpdate=true
+ const fw=.37,fh=.37*238/180
+ const screen=panel(fw,fh,film);screen.position.set(-.204,.058,.002)
  study.add(screen);scene.add(study);study.visible=false
- solid(study,[.818,.65,.036],[0,0,-.022],0x152f3e)
- const marker=new T.Mesh(new T.RingGeometry(.013,.017,40),new T.MeshBasicMaterial({color:0x41ffe5}))
+ solid(study,[.818,.65,.036],[0,0,-.022],0x102434)
+ const marker=new T.Mesh(new T.RingGeometry(.012,.016,40),new T.MeshBasicMaterial({color:0x41ffe5}))
  marker.position.z=.004;screen.add(marker);marker.visible=false
- const outline=new T.Mesh(new T.RingGeometry(.011,.019,40),new T.MeshBasicMaterial({color:0x132635}));outline.position.z=-.001;marker.add(outline)
- const chart=document.createElement('canvas');chart.width=1224;chart.height=270
+ const outline=new T.Mesh(new T.RingGeometry(.010,.018,40),new T.MeshBasicMaterial({color:0x132635}));outline.position.z=-.001;marker.add(outline)
+ const chart=document.createElement('canvas');chart.width=1600;chart.height=1264
  const g=chart.getContext('2d')
- g.fillStyle='#eaf5f9';g.fillRect(0,0,1224,270)
- g.fillStyle='#12665f';g.fillRect(0,0,1224,68)
- g.textAlign='center';g.textBaseline='middle'
+ g.fillStyle='#0d2232';g.fillRect(0,0,1600,1264)
+ g.fillStyle='#22404d';g.fillRect(36,36,714,968)
+ g.textAlign='left';g.textBaseline='middle';g.fillStyle='#86e8d1';g.font='bold 43px sans-serif';g.fillText('OSCE    /    03',810,103)
+ g.fillStyle='white';g.font='bold 72px sans-serif';g.fillText('前牙檢查表',810,207)
+ g.fillStyle='#eaf5f9';g.fillRect(806,315,755,658)
+ g.fillStyle='#116865';g.fillRect(806,315,755,165)
+ g.textAlign='center'
  ;[['牙位','12','11','21','22'],['變色','無','無','有','有'],['牙髓反應','有','有','無','無'],['敲診疼痛','無','無','有','有']].forEach((row,i)=>{
-  g.font=(i?'500':'700')+' 42px sans-serif';g.fillStyle=i?'#112f44':'#fff'
-  row.forEach((v,j)=>g.fillText(v,160+j*235,34+i*67))
+  g.font=(i?'500':'700')+' 55px sans-serif';g.fillStyle=i?'#112f44':'#fff'
+  row.forEach((v,j)=>g.fillText(v,j?1008+j*123:947,397+i*164, j?113:258))
+  if(i>0){g.fillStyle='#bad1d9';g.fillRect(806,312+(i+1)*165,755,3)}
  })
- const table=panel(.782,.173,chart);table.position.y=-.22;study.add(table)
+ const table=panel(.804,.636,chart);table.position.z=-.001;study.add(table)
+ let lastStatus=''
+ function note(s){
+   const str=s.hit?'已標記牙根上方的暗區。':s.point?'請再觀察牙根上方，重新點選。':'請點選左側 X 光片上的異常位置。'
+   if(lastStatus===str)return
+   lastStatus=str;g.fillStyle='#193948';g.fillRect(37,1054,1525,161)
+   g.fillStyle=s.point&&!s.hit?'#ffd1a1':'#aff5e7';g.font='bold 61px sans-serif';g.fillText(str,800,1136)
+   table.material.map.needsUpdate=true
+ }
  // Contact shadows at equipment bases soften the transition to the floor.
  const shade=document.createElement('canvas');shade.width=shade.height=128
  const sc=shade.getContext('2d'),gr=sc.createRadialGradient(64,64,0,64,64,64)
@@ -77,9 +95,12 @@ export async function buildRoom(scene){
  return {clinic,patient,jaw,rack,lamp,screen,study,marker,
   display(data,station){
     study.visible=station==='study';jaw.root.visible=station==='jaw'
-    marker.visible=!!data.point
+    if(study.visible)note(data)
+    marker.visible=false
     if(data.point){
-     marker.position.set((data.point[0]/100-.5)*.782,(.5-data.point[1]/100)*.428,.005)
+     const u=(data.point[0]*10.24-343)/180,v=(data.point[1]*5.60-183)/238
+     marker.visible=u>=0&&u<=1&&v>=0&&v<=1
+     marker.position.set((u-.5)*fw,(.5-v)*fh,.005)
      marker.material.color.set(data.hit?0x45ffe7:0xffae7c)
     }
     if(jaw.root.visible){jaw.update(data.model,0);rack.update(data.model)}

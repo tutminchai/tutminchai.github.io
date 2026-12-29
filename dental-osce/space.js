@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js'
-import {buildRoom,stations,anchors,walkable} from './world.js'
-import {headset} from './headset.js'
+import {buildRoom,stations,anchors,walkable} from './world.js?v=33'
+import {headset} from './headset.js?v=33'
 import {cpuRenderer} from './cpu.js'
 import {stages,marks} from './case.js'
 
@@ -177,7 +177,7 @@ export function createSpace({icon,action,toast,mark,toClassic}){
  async function init(){
   try{
    try{
-    const context=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance',xrCompatible:true})
+    const context=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'})
     if(!context)throw Error('No WebGL 2')
     renderer=new T.WebGLRenderer({canvas,context,antialias:true,alpha:false})
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65))
@@ -279,7 +279,7 @@ export function createSpace({icon,action,toast,mark,toClassic}){
   if(room.study.visible){
    const hit=r.intersectObject(room.screen,false)[0]
    if(hit){
-    const pt=hit.uv;mark(pt.x*100,(1-pt.y)*100);return true
+    const pt=hit.uv;mark((343+pt.x*180)/10.24,(183+(1-pt.y)*238)/5.60);return true
    }
    if(r.intersectObject(room.study,true).length)return true
   }

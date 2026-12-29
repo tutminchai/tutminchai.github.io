@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js'
-import {panel} from './world.js'
+import {panel} from './world.js?v=33'
 import {plans} from './case.js'
 
 const W=940,H=1280

@@ -1,4 +1,4 @@
-import {createSpace} from './space.js?v=32'
+import {createSpace} from './space.js?v=33'
 let space, immersive=!new URLSearchParams(location.search).has('classic')
 import {icon} from './icons.js';
 import {stages,marks,rubric,hints,base,asks,plans,choices,prompts,grade} from './case.js';
@@ -273,14 +273,16 @@ function planDetail(j){
  modal(name,'<p>'+t+'</p><h3>好處</h3><p>'+b+'</p><h3>要考量的事</h3><p>'+c+'</p><h3>療程時間</h3><p>'+esc(d||'原教案待補，由牙醫部確認。')+'</p>'+btn('tell-'+j,'向病人說明','primary wide','talk'))
 }
 function spot(e){
- const rect=$('.scan').getBoundingClientRect();if(!e.detail)return modal('以方位選擇病灶','<p>選擇 X 光片上的位置。</p><div class="options">'+['左上','右上','左下','右下'].map((t,j)=>btn('area-'+j,t,'outline wide')).join('')+'</div>')
+ const rect=$('.scan').getBoundingClientRect();if(!e.detail)return modal('以方位選擇病灶','<p>請以 X 光片本身為範圍選擇方位。</p><div class="options">'+['左上','右上','左下','右下'].map((t,j)=>btn('area-'+j,t,'outline wide')).join('')+'</div>')
  let x=100*(e.clientX-rect.left)/rect.width,y=100*(e.clientY-rect.top)/rect.height
  if(s.exam&&s.a.hit===2)return toast('已記錄病灶位置。')
  return markImage(x,y)
 }
 function markImage(x,y){
  if(s.stage!==2||s.done||s.exam&&s.a.hit===2)return
- const ok=((x-35)/32)**2+((y-29)/23)**2<1
+ // The supplied slide includes an old menu and a table around the radiograph.
+ const u=(10.24*x-343)/180,v=(5.60*y-183)/238
+ const ok=u>=0&&u<=1&&v>=0&&v<=1&&((u-.335)/.34)**2+((v-.305)/.293)**2<1
  s.point=[x,y];s.a.hit=ok?2:0;tempMsg='';log('判讀',ok?'指出根尖上方暗區':'點選其他區域');refresh()
 }
 function preview(act){
@@ -373,7 +375,7 @@ function action(key,e){
  if(a==='submitq')return inputAsk()
  if(a==='images'||a==='tray')return preview(a)
  if(a==='orientation')return spot({detail:0})
- if(a==='area'){box.close();if(immersive)return markImage(i%2?75:25,i>1?75:25);const r=$('.scan').getBoundingClientRect();return spot({detail:1,clientX:r.left+r.width*(i%2?.75:.25),clientY:r.top+r.height*(i>1?.75:.25)})}
+ if(a==='area'){box.close();return markImage((343+180*(i%2?.75:.25))/10.24,(183+238*(i>1?.75:.25))/5.6)}
  if(a==='spot')return spot(e)
  if(a==='zoom')return modal('教案原圖','<img class="original" src="xray.png" alt="教案第三頁原始影像截圖"><p>原教案僅提供此張 X 光畫面與部分檢查表，未附可切換的 CT 影像。</p>','big')
  if(a==='plans'){reply='plans';right();persist();return}

@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js'
-import {makeBoard} from './xr-board.js'
-import {stations,walkable} from './world.js'
+import {makeBoard} from './xr-board.js?v=33'
+import {stations,walkable} from './world.js?v=33'
 const V=(...a)=>new T.Vector3(...a), up=V(0,1,0)
 const heading=v=>Math.atan2(-v.x,-v.z)
 const ahead=a=>V(-Math.sin(a),0,-Math.cos(a))
@@ -13,6 +13,7 @@ export function headset({renderer,rig,scene,dispatch,clicked,room,reset,announce
  let moveTo=null,session=null,locked=false,busy=false,ready=false
  const track=V(),facing=V(),q=new T.Quaternion(),floor=new T.Plane(up,0)
  const dotGeo=new T.SphereGeometry(.006,10,8),dotMat=new T.MeshBasicMaterial({color:0x48ffe8,depthTest:false,transparent:true,depthWrite:false})
+ const castPlane=new T.Plane(),normal=V(),sample=V()
  const beamGeo=new T.BufferGeometry().setFromPoints([V(),V(0,0,-1)])
  const beamMat=new T.LineBasicMaterial({color:0x65ffdb,transparent:true,opacity:.78,depthWrite:false,depthTest:false})
  board.mesh.visible=false;scene.add(board.mesh)
@@ -83,9 +84,21 @@ export function headset({renderer,rig,scene,dispatch,clicked,room,reset,announce
    if(!hand.visible)continue
    const {b,f}=point(hand)
    const near=room().study.visible&&ray.intersectObject(room().screen,false)[0]
-   const d=b?.distance||near?.distance||(f?f.distanceTo(ray.ray.origin):1.1)
+   let depth=b?.distance||near?.distance
+   if(!b&&room().jaw.root.visible){
+    depth=room().rack.distance(ray)
+    if(!depth){
+     const target=room().jaw.root
+     normal.set(0,0,1).applyQuaternion(target.quaternion)
+     castPlane.setFromNormalAndCoplanarPoint(normal,target.position)
+     if(ray.ray.intersectPlane(castPlane,sample)&&sample.distanceTo(target.position)<.31){
+      depth=sample.distanceTo(ray.ray.origin)
+      if(!aiming)aiming=room().jaw.hover(ray)
+     }
+    }
+   }
+   const d=depth||(f?f.distanceTo(ray.ray.origin):1.1)
    line.scale.z=d;dot.position.z=-d+.003
-   if(!b&&room().jaw.root.visible&&!aiming)aiming=room().jaw.hover(ray)
   }
   if(!aiming)room().jaw.hover(null)
  }
