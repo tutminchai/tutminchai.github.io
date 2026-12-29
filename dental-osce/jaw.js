@@ -301,3 +301,6 @@ function flat(surface,cfg){
   show();
   return {setState(p){Object.assign(cfg,p);show();},toggleMouth(){opened=!opened;show();return opened;},resetView(){keyPos=null;show();},destroy(){surface.remove();}};
 }
+
+// Share the case's exact cast, contact and syringe with the immersive scene.
+export { arch, instrument, location as jawContact, targetIndex };

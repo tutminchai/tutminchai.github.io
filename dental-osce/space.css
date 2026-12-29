@@ -1,0 +1,140 @@
+body.inSpace{overflow:hidden;height:100dvh;--rail:clamp(332px,29vw,423px);--bot:max(19px,env(safe-area-inset-bottom));--cap:max(18px,env(safe-area-inset-top));--glass:#112936df;--ice:#f8fcff;--aqua:#73f7d6;--shadowvr:0 5px 18px #0c223425}
+.inSpace>header,body:not(.inSpace) #space,#space [hidden],.inSpace:not(.doing) #main{display:none!important}
+#space{position:fixed;inset:0;background:#101f2c;font-size:15px;user-select:none;touch-action:none;color:var(--ice);isolation:isolate}
+#space button{color:inherit;-webkit-tap-highlight-color:transparent}
+#port{position:absolute;inset:0;overflow:hidden;touch-action:none}
+#port canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#port canvas:active{cursor:grabbing}
+#port:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,#091d2c72,transparent 21%,transparent 68%,#091d2c77);pointer-events:none}
+#space .chrome{position:absolute;display:flex;align-items:center;gap:10px;inset:var(--cap) 23px auto;justify-content:space-between;pointer-events:none;z-index:3}
+#space .chrome>*{pointer-events:auto}
+#space .frost,#space .bar,#space .move,#space .navrow,#space .captionbar{border:1px solid #ffffff30;border-radius:16px;background:var(--glass);box-shadow:var(--shadowvr);backdrop-filter:blur(15px)}
+#space .vrlogo{display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:.035em;padding:9px 15px 9px 10px}
+#space .vrlogo b{background:#6ef0cf;color:#113f41;display:grid;place-items:center;width:34px;height:34px;border-radius:10px}
+#space .vrlogo em{font-size:11px;color:#9beddc;letter-spacing:.1em;font-style:normal;font-weight:700}
+#space .bar{padding:5px;display:flex;align-items:center;gap:2px}
+#space .bar button,#space .loc{height:40px;min-width:40px;padding:0 9px;border-radius:11px;font-size:14px}
+#space .bar .headset{background:#7df4d6;color:#0d393d;padding:0 16px;margin:0 3px}
+#space .bar .headset:hover{background:#a3ffe8;color:#0d393d}
+#space .bar button:hover,#space .navrow button:hover,#space .frost:hover{background-color:#284653}
+#space .dock{position:absolute;left:0;right:0;bottom:var(--bot);pointer-events:none;display:flex;gap:12px;flex-direction:column;align-items:center;z-index:2}
+#space .navrow{display:flex;padding:6px;gap:4px;pointer-events:auto}
+#space .navrow button{padding:10px 17px;border-radius:11px;white-space:nowrap;font-size:15px;gap:9px}
+#space .navrow .on{color:#142e3a;background:#f5fffc}
+#space .navrow .on:hover{background:#d2f8ec}
+#space .navrow button.done svg{color:var(--aqua)}
+#space .navrow button.on svg{color:#087b70}
+#space .navrow button.locked{opacity:.54}
+#space .bar .divide{border-left:1px solid #ffffff36;height:22px;margin:0 3px}
+#space .move{position:absolute;left:26px;bottom:calc(var(--bot) + 4px);width:92px;height:92px;border-radius:50%;background:radial-gradient(#223d4d50,#102936a6);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:move}
+#space .move:after,#space .move:before{content:"";position:absolute;width:75%;height:1px;background:#ffffff70}
+#space .move:after{transform:rotate(90deg)}
+#space .move i{width:40%;height:40%;background:#f5fffe;border-radius:50%;box-shadow:0 3px 8px #001d3460;z-index:1}
+#space .pin{position:absolute;white-space:nowrap;gap:7px;height:39px;padding:0 13px 0 9px;border:1.2px solid #fff9;background:#142e3de8;box-shadow:0 3px 11px #10233740;border-radius:999px;transform:translate(-50%,-50%);font-size:14px;backdrop-filter:blur(9px);z-index:1}
+#space .pin:after{content:"";position:absolute;left:50%;bottom:-16px;width:2px;height:15px;background:white;transform:translateX(-50%);box-shadow:0 1px 4px #21415b66}
+#space .pin:before{content:"";width:9px;height:9px;position:absolute;left:50%;bottom:-23px;transform:translateX(-50%);border-radius:50%;background:#fff;box-shadow:0 0 0 5px #47ebc686,0 0 0 7px #fff8}
+#space .pin svg{color:var(--aqua)}
+#space .pin:hover,#space .pin.mainpin{background:#0b726c;border-color:#a0ffe1}
+#space .pin.mainpin svg{color:#fff}
+#space .pin:hover{z-index:4}
+#space .tutorial{display:flex;gap:11px;align-items:center;padding:9px 15px;pointer-events:auto;border-radius:100px;font-size:14px;font-weight:500}
+#space .tutorial svg{color:#86f3d5}
+#space .viewbox{display:flex;position:absolute;right:23px;bottom:var(--bot);gap:7px;flex-direction:column;z-index:2}
+#space .viewbox button{min-height:42px;border-radius:12px;padding:0 12px}
+#space .captionbar{position:absolute;left:50%;bottom:var(--bot);transform:translateX(-50%);max-width:min(79%,690px);width:max-content;display:flex;align-items:center;gap:12px;padding:12px 17px;text-align:left;font-size:16px;line-height:1.55;max-height:32%;overflow:auto;z-index:2}
+#space .captionbar button{flex:none;color:#83f5d7}
+#space .captionbar span{max-height:6em;overflow:auto}
+#space .subtools{display:flex;gap:8px;position:absolute;bottom:var(--bot);left:50%;transform:translateX(-50%);white-space:nowrap}
+#space .subtools button{padding:10px 16px;border-radius:12px}
+#space .wait{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#224754,#0c1e2c);text-align:center}
+#space .wait svg{color:#83f5d7;display:block;margin:0 auto 16px}
+#space .wait b{letter-spacing:.04em}
+#space progress{display:block;margin:22px auto;width:210px;accent-color:#70f1d3;height:6px;border:0}
+#space .wait button{background:#4b666f;padding:10px;border-radius:9px;margin:12px 6px}
+#space .time{font-variant-numeric:tabular-nums;padding:0 9px;color:#a9ffe7}
+.vrmenu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.inSpace.doing #main{position:fixed;right:0;bottom:0;top:0;width:var(--rail);z-index:3;overflow:hidden;display:flex;flex-direction:column}
+.inSpace #task{border:0;border-radius:0;height:100%;padding:var(--cap) 21px var(--bot);overflow-y:auto;overscroll-behavior:contain;box-shadow:none}
+.inSpace #task .tasktop{height:auto;gap:10px;flex:none}
+.inSpace #task .tasktop>:last-child{margin-left:auto}
+.inSpace #task h1{font-size:1.43rem}
+.inSpace #task .bottom{position:sticky;bottom:calc(-1 * var(--bot));padding:12px 0 var(--bot);margin-bottom:calc(-1 * var(--bot));background:linear-gradient(#ffffff30,#fff 14px)}
+.inSpace #task .vrclose{background:#f1f5f6;color:#234459;width:34px;height:34px}
+.inSpace #task .option{font-size:.96rem;padding:11px 13px}
+.inSpace #task .brief{font-size:.93rem}
+.inSpace.doing #space{right:var(--rail)}
+.doing #space .dock,.doing #space .move,.doing #space .viewbox,.doing #space .pin{display:none}
+#space .mini{display:none}
+#space .captionbar[hidden]{display:none}
+body.inSpace #toast{pointer-events:none;bottom:15%;font-size:15px;line-height:1.55}
+#space .flatnote{position:absolute;top:calc(var(--cap) + 63px);left:23px;font-size:12px;background:#132b39c9;color:#fff;padding:5px 10px;border-radius:8px;pointer-events:none}
+@media(max-width:1110px){
+ #space .navrow button{padding:9px 11px;gap:6px;font-size:14px}
+ #space .move{width:78px;height:78px;left:17px}
+ #space .viewbox{right:14px}
+ .doing #space .vrlogo em,.doing #space .optional{display:none}
+}
+@media(max-width:912px){
+ #space .navrow button{padding:9px 8px;font-size:14px;flex-direction:column;gap:4px}
+ #space .vrlogo{font-size:16px}#space .vrlogo em{display:none}
+ #space .chrome{left:14px;right:14px}
+ .doing #space .chrome .vrlogo strong{display:none}
+ .doing #space .chrome .vrlogo{padding:7px}
+ #space .viewbox button{padding:0 9px;font-size:13px}
+}
+@media(max-width:740px) and (orientation:portrait), (max-width:610px){
+ body.inSpace{--cap:max(12px,env(safe-area-inset-top));--bot:max(12px,env(safe-area-inset-bottom));--sheet:45dvh}
+ #space .navrow{width:calc(100% - 18px);padding:5px;gap:1px}
+ #space .navrow button{flex:1;font-size:clamp(11px,3.27vw,14px);padding:7px 0;min-width:0}
+ #space .dock{gap:11px}
+ #space .chrome{left:10px;right:10px;gap:6px}
+ #space .chrome .vrlogo{font-size:15px;padding:7px 10px 7px 7px;gap:7px;border-radius:13px}
+ #space .vrlogo b{width:29px;height:29px}
+ #space .bar{padding:4px;gap:0;border-radius:13px}
+ #space .bar button{min-width:34px;padding:0 6px;height:35px}
+ #space .bar .headset{padding:0 9px;margin:0;gap:6px;font-size:13px}
+ #space .optional,#space .bar .divide{display:none}
+ #space .viewbox,#space .move{bottom:calc(var(--bot) + 132px)}
+ #space .viewbox{right:11px}
+ #space .viewbox button{min-height:35px}
+ #space .move{width:78px;height:78px;left:13px}
+ #space .tutorial{font-size:12px;padding:8px 11px;gap:7px}
+ #space .pin{font-size:13px;height:35px;padding:0 10px 0 8px;gap:5px}
+ .inSpace.doing #space{right:0;bottom:var(--sheet)}
+ .inSpace.doing #main{width:100%;top:auto;height:var(--sheet)}
+ .inSpace #task{padding:10px 15px var(--bot)}
+ .inSpace #task .tasktop{margin-bottom:5px}
+ .inSpace #task .tasktop .badge{font-size:13px;padding:5px 8px}
+ .inSpace #task h1{font-size:18px;margin:1px 0 6px}
+ .inSpace #task .tasktop .vrclose{width:32px;height:32px}
+ .inSpace #task .option,.inSpace #task .brief,.inSpace #task .question{font-size:14px;line-height:1.52}
+ .inSpace #task .bottom{padding-top:8px}
+ .inSpace #task .bottom button{min-height:41px;font-size:15px}
+ .inSpace #task .option{padding:8px 10px}
+ #space .captionbar{max-width:94%;padding:8px 13px;font-size:14px;gap:8px}
+ #space .subtools button{font-size:13px;padding:7px 10px}
+ #space .flatnote{top:calc(var(--cap) + 49px);left:12px}
+ .doing #space .flatnote{display:none}
+ #space .time{font-size:13px;padding:0 4px}
+}
+@media(max-width:370px){#space .chrome .vrlogo strong{display:none}}
+@media(max-height:525px) and (orientation:landscape){
+ body.inSpace{--rail:clamp(295px,39vw,350px);--bot:8px;--cap:8px}
+ #space .chrome{left:8px;right:8px}
+ #space .chrome .vrlogo{padding:5px 9px;font-size:14px;border-radius:11px}
+ #space .vrlogo b{width:26px;height:26px}
+ #space .bar button{min-width:30px;height:30px;padding:0 7px;font-size:12px}
+ #space .optional,#space .tutorial,#space .flatnote{display:none}
+ #space .bar{padding:4px;border-radius:11px}
+ #space .move{width:60px;height:60px;left:10px}
+ #space .navrow{padding:4px;gap:2px}
+ #space .navrow button{font-size:12px;padding:6px 7px}
+ #space .pin{font-size:12px;height:30px}
+ #space .viewbox{right:9px;gap:4px}
+ #space .viewbox button{min-height:32px;padding:0 7px;font-size:12px}
+ #space .captionbar{font-size:13px;padding:8px 12px}
+ #space .subtools button{padding:6px 10px;font-size:13px}
+ .inSpace #task{padding:10px 14px var(--bot)}
+ .inSpace #task .brief,.inSpace #task .option{font-size:14px}
+}
+@media(max-width:740px) and (orientation:landscape){#space .navrow button{font-size:11px;padding:6px 4px}#space .viewbox button{font-size:0;gap:0}}

@@ -1,6 +1,8 @@
+import {createSpace} from './space.js?v=32'
+let space, immersive=!new URLSearchParams(location.search).has('classic')
 import {icon} from './icons.js';
 import {stages,marks,rubric,hints,base,asks,plans,choices,prompts,grade} from './case.js';
-import {mountJaw} from './jaw.js';
+import {mountJaw} from './jaw.js?v=32';
 import {openObserver} from './observer.js';
 const $=s=>document.querySelector(s), main=$('#main'), box=$('#modal');
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -41,7 +43,7 @@ function sync(){for(const k in teacher)if(teacher[k]?.isOpen())teacher[k].update
 function observe(role){
  if(teacher[role]?.isOpen()){teacher[role].close()}
  teacher[role]=openObserver(role,snap(),ev=>{
- if(ev.type==='say'&&!s.done){say(ev.text);if(which==='home'){if(screen==='room')refresh();else toast(s.patient)}persist()}
+ if(ev.type==='say'&&!s.done){say(ev.text);if(which==='home'){if(screen==='room'||immersive)refresh();else toast(s.patient)}persist()}
  if(ev.type==='score'){s.manual=ev.manual;s.overall=ev.overall;if(s.done){saveRecord(s);if(which==='report'&&report===s)draw()}else persist()}
  })
  if(!teacher[role])return inlineTeach(role)
@@ -51,9 +53,31 @@ function stopObservers(){Object.values(teacher).forEach(w=>w?.close())}
 function nav(){
  $('#logo').innerHTML=icon('tooth',27)
  $('#nav').innerHTML=['模擬診間','情境編輯','練習紀錄'].map((v,i)=>btn(views[i],v,(which===views[i]||which==='report'&&i===2)?'active':'',['home','edit','history'][i])).join('')
- $('#tools').innerHTML=ib('sound',sound?'sound':'mute',sound?'關閉病人語音':'開啟病人語音')+ib('help','help','操作說明')+((which==='home'||which==='report'&&s===report)?'<i></i>'+btn('role','教師視窗','outline','people','aria-label="教師視窗" title="教師視窗"'):'')
+ $('#tools').innerHTML=(!immersive?btn('spatial','3D 診間','primary vrback','box'):'')+ib('sound',sound?'sound':'mute',sound?'關閉病人語音':'開啟病人語音')+ib('help','help','操作說明')+((which==='home'||which==='report'&&s===report)?'<i></i>'+btn('role','教師視窗','outline','people','aria-label="教師視窗" title="教師視窗"'):'')
+}
+function spaceMenu(){
+ modal('診間選單','<p>'+esc(s.c.title)+' ・ '+(s.exam?'測驗中 '+remaining():'自主練習')+'</p><div class="vrmenu">'+[['cases','選擇情境','guide'],[s.exam?'practice':'exam',s.exam?'自主練習':'計時測驗','clock'],['reset','重新開始','reset'],['end','結束並評分','checklist'],['role','教師視窗','people'],['log','對話紀錄','talk'],['editor','情境編輯','edit'],['history','練習紀錄','history'],['help','操作說明','help'],['classic','切換平面版','monitor']].map(([k,l,i])=>btn(k,l,'outline',i)).join('')+'</div><p class="note">本情境僅供教學模擬，操作與評分規準待牙醫部確認。紀錄只存於本機，請勿輸入真實病人資料。</p>')
+}
+function spaceData(){
+ return {stage:s.stage,id:s.id,title:s.c.title,patient:s.patient,exam:s.exam,remaining:remaining(),sound,completed:stages.map((_,i)=>!!done(i)),hit:s.a.hit===2,point:s.point,screen,relieved:s.a.hygiene===2||s.a.result===2&&s.a.after===2,model:{...model(),onTarget:target,explained:!!s.a.explain},hint:hint?hints[s.stage]:'',feedback:tempMsg,
+ stageName:stages[s.stage],stages,duration:s.c.durations}
+}
+function syncSpace(focus=false){
+ if(space&&immersive&&which==='home')space.update(spaceData(),focus)
 }
 function draw(){
+ const inSpace=immersive&&which==='home'
+ document.body.classList.toggle('inSpace',inSpace)
+ if(!inSpace&&space)space.hide()
+ if(inSpace){
+   document.body.classList.remove('enlarge')
+   if(jaw){jaw.destroy();jaw=null}
+   if(!space)space=createSpace({icon,toast,action:(k)=>action(k,{}),menu:spaceMenu,mark:markImage,toClassic:()=>{immersive=false;draw()}})
+   space.show()
+   main.innerHTML='<aside id="task"></aside>'
+   right(true);tick();return
+ }
+
  document.body.classList.remove("enlarge")
  if(jaw){jaw.destroy();jaw=null}nav()
  if(which==='editor')return editor()
@@ -65,9 +89,11 @@ function draw(){
  left();right();steps();tick()
 }
 function steps(){
+ if(immersive)return
  $('#steps').innerHTML=stages.map((t,i)=>btn('stage-'+i,'<b>'+icon(done(i)?'check':marks[i],22)+'</b><span>'+t+'</span>',(s.stage===i?'current ':'')+(done(i)?'completed':''),'',s.stage===i?'aria-current="step"':'')).join('')
 }
 function left(){
+ if(immersive)return
  if(jaw){jaw.destroy();jaw=null}
  let e=$('#visual');const big=e.classList.contains('enlarged');e.className='visual '+screen+(big?' enlarged':'')
  const top='<div class="scenehead">'+(screen==='room'?'<span class="live"><i></i>虛擬診間</span>':btn('room','返回診間','float','home'))+'<div>'+(screen==='jaw'?ib('center','reset','重設模型視角'):'')+ib('expand','full','切換放大顯示')+'</div></div>'
@@ -110,7 +136,7 @@ function taskBody(){
  if(i===4){
  if(s.aspirated)return '<div class="notice success"><h3>模擬抽吸完成</h3>針筒內可見黃色液體。請向病人解釋這項發現與後續安排。</div>'
  if(screen!=='jaw')return btn('tray','開啟 3D 牙齒模型','soft wide','box')
- return '<p class="brief">先向病人說明目的，再選擇針頭、拿起針筒，點選模型上的抽吸位置。</p>'+btn('explain',a.explain?'已說明抽吸目的':'向病人說明抽吸目的','soft wide',a.explain?'check':'talk')+
+ return '<p class="brief">'+(immersive?'先向病人說明目的。點選牙模下方的針頭與針筒，再點選抽吸位置。':'先說明目的，再選擇針頭、拿起針筒，點選模型上的抽吸位置。')+'</p>'+btn('explain',a.explain?'已說明抽吸目的':'向病人說明抽吸目的','soft wide',a.explain?'check':'talk')+
  '<div class="question">選擇針頭規格</div><div class="sizes">'+[18,20,22].map(n=>btn('needle-'+n,n+' G',s.needle===n?'selected':'')).join('')+'</div>'+
  btn('grab',s.picked?'放回針筒':'拿起針筒','outline wide gap','syringe',!s.needle?'disabled':'')+
  '<p class="note">'+(s.picked?s.position==='correct'?'已定位，可以抽吸。':s.position==='wrong'?'位置不符，請重新選擇。':'在牙齒模型點選位置。':'本操作限教案模型練習。')+'</p>'
@@ -119,7 +145,7 @@ function taskBody(){
  if(a.after==null||reply==='after')return pick('after')
  return pick('hygiene')
 }
-function right(){
+function right(focus=false){
  const i=s.stage,a=s.a,complete=done(i)
  let next=['開始問診','查看檢查結果','討論治療方式','進入抽吸操作','說明抽吸結果','完成並查看評分'][i],allowed=!!complete,doNext='next'
  let sub=i===2&&reply==='loc'||i===3&&reply==='care'||i===3&&reply==='plans'||i===5&&['result','after'].includes(reply)
@@ -130,9 +156,11 @@ function right(){
  (tempMsg?'<div class="feedback" role="status">'+esc(tempMsg)+'</div>':'')+
  '<div class="bottom">'+btn(doNext,next,'primary wide',i===4&&!complete?'syringe':i===5&&doNext==='next'?'checklist':'',allowed?'':'disabled')+'</div>'
  if(jaw)jaw.setState(model())
+ syncSpace(focus)
 }
 function refresh(rebuild=false){
  persist()
+ if(immersive){right();return}
  if(rebuild||screen==='study')left()
  else if(screen==='room'){ $('#speech').textContent=s.patient;$('.person').src=s.a.hygiene===2||s.a.result===2&&s.a.after===2?'relief.jpg':'clinic.jpg'}
  steps();right()
@@ -140,7 +168,7 @@ function refresh(rebuild=false){
 function goto(i){
  hush();s.stage=i;hint=false;reply='';tempMsg='';screen=i===2?'study':i===4?'jaw':'room'
  s.patient=s.c.lines[i];if(i>0){say(s.patient)}persist();draw()
- main.scrollIntoView({block:'start'})
+ if(!immersive)main.scrollIntoView({block:'start'})
 }
 function target(ok){
  if(s.stage!==4||s.done||!s.picked||s.aspirated)return
@@ -150,6 +178,7 @@ function target(ok){
 function tick(){
  if(s.done||!s.exam)return
  if(now()>=s.c.seconds)return finish(true)
+ if(space&&immersive)space.setTime(remaining())
  if($('.timer')){$('.timer').textContent=remaining();$('.timer').classList.toggle('urgent',s.c.seconds-now()<=60)}
  sync()
 }
@@ -222,7 +251,7 @@ function transcript(r){
  modal('對話與操作紀錄',r.log.length?r.log.map(l=>'<div class="entry"><small>'+l.time+' · '+stages[l.stage]+' · '+esc(l.who)+'</small>'+esc(l.text)+'</div>').join(''):'<p>開始問診後，這裡會顯示對話和操作。</p>')
 }
 function help(){
- modal('操作說明','<h3>自主練習</h3><p>點選回答與診間中的標記，下方六個場次可自由切換。點「提示」查看重點。病人使用裝置的中文語音，無語音時可看字幕。自訂問句依關鍵詞配對腳本。</p><h3>計時測驗</h3><p>預設倒數 8 分鐘。進入下一場後無法回頭。切換分頁仍會計時，時間到自動結算。按「結束本次」可先交卷。</p><h3>影像與模型</h3><p>檢查時點選原始 X 光片的病灶。進入模型後可旋轉、縮放與張閉口。拿起針筒後點選目標，鍵盤也可在模型上用左右鍵選位置、按 Enter 確認。</p><h3>教師視窗</h3><p>可在同頁扮演標準病人及考官。下載版可以另開視窗。考官可依操作歷程評分。情境與紀錄保存在此瀏覽器，無跨裝置同步。</p><h3>教材範圍</h3><p>依牙醫部 VR 教案白話腳本改編。診間及病人為模擬圖像，判讀使用教案 X 光截圖。未提供獨立電腦斷層與臨床照片。針頭、牙位與動作只用來比對本題。實際診療請依專業判斷。</p><p>相關資料　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7398993/" target="_blank" rel="noopener">根尖病灶鑑別</a>　<a href="https://www.ada.org/resources/ada-library/oral-health-topics/pregnancy/" target="_blank" rel="noopener">孕期口腔照護</a></p>')
+ modal('操作說明',(immersive?'<h3>3D 診間</h3><p>拖曳畫面環顧四周，用 WASD 或左下搖桿移動，滾輪或雙指縮放。點病人、螢幕、器械台或下方場次即可就位。按「全景」回到診間入口。操作牙模時直接拖動模型旋轉，點選位置。按 Esc 可收起任務。</p><h3>VR 頭戴裝置</h3><p>用頭戴裝置的瀏覽器開啟網址，選「進入 VR」。用控制器光束指向目標按扳機，或點地面移動。左搖桿移動，右搖桿分段轉向。按側握鍵將任務板移到面前。請在安全範圍內操作。</p>':'')+'<h3>自主練習</h3><p>點選回答與診間中的標記，下方六個場次可自由切換。點「提示」查看重點。病人使用裝置的中文語音，無語音時可看字幕。自訂問句依關鍵詞配對腳本。</p><h3>計時測驗</h3><p>預設倒數 8 分鐘。進入下一場後無法回頭。切換分頁仍會計時，時間到自動結算。按「結束本次」可先交卷。</p><h3>影像與模型</h3><p>檢查時點選原始 X 光片的病灶。進入模型後可旋轉、縮放與張閉口。拿起針筒後點選目標。平面版的牙模另可用左右鍵選位置、按 Enter 鍵確認。</p><h3>教師視窗</h3><p>可在同頁扮演標準病人及考官。下載版可以另開視窗。考官可依操作歷程評分。情境與紀錄保存在此瀏覽器，無跨裝置同步。</p><h3>教材範圍</h3><p>依牙醫部 VR 教案白話腳本改編。診間及病人為模擬教材，判讀使用教案 X 光截圖。未提供獨立電腦斷層與臨床照片。針頭、牙位與動作只用來比對本題。實際診療請依專業判斷。</p><p>相關資料　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7398993/" target="_blank" rel="noopener">根尖病灶鑑別</a>　<a href="https://www.ada.org/resources/ada-library/oral-health-topics/pregnancy/" target="_blank" rel="noopener">孕期口腔照護</a></p>')
 }
 function choose(k,j){
  const [t,p,n]=choices[k][j]
@@ -247,13 +276,17 @@ function spot(e){
  const rect=$('.scan').getBoundingClientRect();if(!e.detail)return modal('以方位選擇病灶','<p>選擇 X 光片上的位置。</p><div class="options">'+['左上','右上','左下','右下'].map((t,j)=>btn('area-'+j,t,'outline wide')).join('')+'</div>')
  let x=100*(e.clientX-rect.left)/rect.width,y=100*(e.clientY-rect.top)/rect.height
  if(s.exam&&s.a.hit===2)return toast('已記錄病灶位置。')
+ return markImage(x,y)
+}
+function markImage(x,y){
+ if(s.stage!==2||s.done||s.exam&&s.a.hit===2)return
  const ok=((x-35)/32)**2+((y-29)/23)**2<1
  s.point=[x,y];s.a.hit=ok?2:0;tempMsg='';log('判讀',ok?'指出根尖上方暗區':'點選其他區域');refresh()
 }
 function preview(act){
  const stage=act==='images'?2:4
  if(s.exam&&s.stage!==stage)return toast('請依序進入「'+stages[stage]+'」。')
- if(s.stage===stage){screen=stage===2?'study':'jaw';left();right();persist();return}
+ if(s.stage===stage){screen=stage===2?'study':'jaw';left();right();persist();syncSpace(true);return}
  goto(stage)
 }
 function teacherMenu(){
@@ -280,6 +313,10 @@ function inlineTeach(role,stay=false){
 }
 
 function action(key,e){
+ if(key==='classic'||key==='spatial'){box.close();immersive=key==='spatial';if(immersive&&which!=='home'){which='home';if(s.done)return restart(s.c,false)}draw();return}
+ if(key==='menu')return spaceMenu()
+ if(key==='returnPatient'){screen='room';refresh(true);syncSpace(true);return}
+
  let [a,b,c]=key.split('-'),i=Number(b)
  if(s.exam&&!s.done&&now()>=s.c.seconds){finish(true);return}
  if(['home','editor','history'].includes(a)){
@@ -291,7 +328,7 @@ function action(key,e){
  if(a==='close'){box.close();return}
  if(a==='confirm'){box.close();let fn=askFn;askFn=null;fn?.();return}
  if(a==='help')return help()
- if(a==='sound'){sound=!sound;write('sound',sound);nav();if(sound)speak(s.patient,true);else hush();return toast(sound?'已開啟病人語音':'已關閉病人語音')}
+ if(a==='sound'){sound=!sound;write('sound',sound);nav();if(sound)speak(s.patient,true);else hush();syncSpace();return toast(sound?'已開啟病人語音':'已關閉病人語音')}
  if(a==='replay')return speak(s.patient,true)
  if(a==='role')return teacherMenu()
  if(a==='inline')return inlineTeach(b)
@@ -326,17 +363,17 @@ function action(key,e){
  if(a==='end')return confirmIt('結束本次','尚未完成的項目將依目前進度計分。',()=>finish(),'結束並評分')
  if(a==='expand'){$('#visual').classList.toggle('enlarged');document.body.classList.toggle('enlarge',$('#visual').classList.contains('enlarged'));return}
  if(a==='room'){screen='room';left();right();persist();return}
- if(a==='stage'){if(i===s.stage&&s.exam)return;if(s.exam)return toast('計時測驗請用下方按鈕依序完成。');goto(i);return}
+ if(a==='stage'){if(i===s.stage&&s.exam)return;if(s.exam)return toast('計時測驗請依序完成。');goto(i);return}
  if(a==='hint'){hint=!hint;right();return}
  if(a==='next'){if(s.stage===5){if(!stages.every((_,i)=>done(i)))return confirmIt('還有未完成的場次','未完成的項目會依目前進度計分。',()=>finish(),'結束並評分');return finish()}goto(s.stage+1);return}
- if(a==='sub'){const prev=reply;reply='';tempMsg='';if(prev==='loc'){screen='room';say(s.c.lines[2])}if(prev==='plans')say('治療要多久？哪一種比較好？');if(prev==='after')say('懷孕時要怎麼照顧牙齒呢？');refresh(true);return}
+ if(a==='sub'){const prev=reply;reply='';tempMsg='';if(prev==='loc'){screen='room';say(s.c.lines[2])}if(prev==='plans')say('治療要多久？哪一種比較好？');if(prev==='after')say('懷孕時要怎麼照顧牙齒呢？');refresh(true);if(prev==='loc')syncSpace(true);return}
  if(a==='pick')return choose(b,+c)
  if(a==='ask')return ask(i)
  if(a==='asktext')return modal('自行輸入問句','<p>依關鍵詞回應腳本內的問診內容。請勿輸入真實個資。</p><textarea id="patientq" rows="3" maxlength="160" placeholder="例如：您的臉以前受過傷嗎？"></textarea>'+btn('submitq','詢問病人','primary wide gap','talk'))
  if(a==='submitq')return inputAsk()
  if(a==='images'||a==='tray')return preview(a)
  if(a==='orientation')return spot({detail:0})
- if(a==='area'){box.close();const r=$('.scan').getBoundingClientRect();return spot({detail:1,clientX:r.left+r.width*(i%2?.75:.25),clientY:r.top+r.height*(i>1?.75:.25)})}
+ if(a==='area'){box.close();if(immersive)return markImage(i%2?75:25,i>1?75:25);const r=$('.scan').getBoundingClientRect();return spot({detail:1,clientX:r.left+r.width*(i%2?.75:.25),clientY:r.top+r.height*(i>1?.75:.25)})}
  if(a==='spot')return spot(e)
  if(a==='zoom')return modal('教案原圖','<img class="original" src="xray.png" alt="教案第三頁原始影像截圖"><p>原教案僅提供此張 X 光畫面與部分檢查表，未附可切換的 CT 影像。</p>','big')
  if(a==='plans'){reply='plans';right();persist();return}
